@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>教学活动 - 学员APP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        :root {
+            --primary-color: #2563EB;
+            --primary-light: #3B82F6;
+            --primary-dark: #1D4ED8;
+        }
+        
+        .safe-area-top { height: 44px; }
+        .safe-area-bottom { height: 34px; }
+        
+        /* QR码扫描模拟样式 */
+        .qr-scanner {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            border: 2px solid var(--primary-color);
+            border-radius: 12px;
+            margin: 0 auto;
+            background: linear-gradient(45deg, #f0f9ff 25%, transparent 25%), 
+                        linear-gradient(-45deg, #f0f9ff 25%, transparent 25%), 
+                        linear-gradient(45deg, transparent 75%, #f0f9ff 75%), 
+                        linear-gradient(-45deg, transparent 75%, #f0f9ff 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        
+        .qr-scanner::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary-color);
+            animation: scan 2s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { top: 10%; opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { top: 90%; opacity: 1; }
+        }
+        
+        /* 筛选器样式 */
+        .filter-chip {
+            transition: all 0.2s ease;
+        }
+        
+        .filter-chip.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* 活动卡片样式 */
+        .activity-card {
+            transition: all 0.2s ease;
+        }
+        
+        .activity-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        /* 评价星级样式 */
+        .star-rating {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .star {
+            font-size: 24px;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        
+        .star.active,
+        .star:hover {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans theme-student">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 页面头部 -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="flex items-center justify-between px-5 py-4">
+            <div class="flex items-center space-x-3">
+                <button onclick="window.history.back()" class="w-8 h-8 flex items-center justify-center text-gray-600">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 class="text-xl font-semibold text-gray-900">教学活动</h1>
+            </div>
+            <button onclick="showQRScanner()" class="w-8 h-8 flex items-center justify-center text-blue-600">
+                <i class="fas fa-qrcode"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 筛选器 -->
+    <div class="bg-white border-b border-gray-200 px-5 py-4">
+        <!-- 规培年级筛选 -->
+        <div class="mb-4">
+            <h3 class="text-sm font-medium text-gray-700 mb-2">规培年级</h3>
+            <div class="flex space-x-2">
+                <button class="filter-chip active px-3 py-1 text-sm rounded-full border border-gray-300" data-filter="grade" data-value="all">
+                    全部
+                </button>
+                <button class="filter-chip px-3 py-1 text-sm rounded-full border border-gray-300" data-filter="grade" data-value="规培1">
+                    规培1
+                </button>
+                <button class="filter-chip px-3 py-1 text-sm rounded-full border border-gray-300" data-filter="grade" data-value="规培2">
+                    规培2
+                </button>
+                <button class="filter-chip px-3 py-1 text-sm rounded-full border border-gray-300" data-filter="grade" data-value="规培3">
+                    规培3
+                </button>
+            </div>
+        </div>
+        
+        <!-- 评价状态筛选 -->
+        <div class="mb-4">
+            <h3 class="text-sm font-medium text-gray-700 mb-2">评价状态</h3>
+            <div class="flex space-x-2">
+                <button class="filter-chip active px-3 py-1 text-sm rounded-full border border-gray-300" data-filter="evaluation" data-value="all">
+                    全部
+                </button>
+                <button class="filter-chip px-3 py-1 text-sm rounded-full border border-gray-300" data-filter="evaluation" data-value="completed">
+                    已评价
+                </button>
+                <button class="filter-chip px-3 py-1 text-sm rounded-full border border-gray-300" data-filter="evaluation" data-value="pending">
+                    待评价
+                </button>
+            </div>
+        </div>
+        
+        <!-- 时间筛选 -->
+        <div>
+            <h3 class="text-sm font-medium text-gray-700 mb-2">时间筛选</h3>
+            <div class="flex space-x-2">
+                <select class="px-3 py-1 text-sm border border-gray-300 rounded-lg" id="yearFilter">
+                    <option value="2024">2024年</option>
+                    <option value="2023">2023年</option>
+                </select>
+                <select class="px-3 py-1 text-sm border border-gray-300 rounded-lg" id="monthFilter">
+                    <option value="all">全部月份</option>
+                    <option value="01">1月</option>
+                    <option value="02">2月</option>
+                    <option value="03">3月</option>
+                    <option value="04">4月</option>
+                    <option value="05">5月</option>
+                    <option value="06">6月</option>
+                    <option value="07">7月</option>
+                    <option value="08">8月</option>
+                    <option value="09">9月</option>
+                    <option value="10">10月</option>
+                    <option value="11">11月</option>
+                    <option value="12">12月</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- 活动列表 -->
+    <div class="px-5 py-4 pb-24" id="activitiesList">
+        <!-- 活动卡片将通过JavaScript动态生成 -->
+    </div>
+
+    <!-- QR码扫描模态框 -->
+    <div id="qrScannerModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl p-6 w-full max-w-sm">
+                <div class="text-center mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">扫码签到</h3>
+                    <p class="text-sm text-gray-600">请将二维码对准扫描框</p>
+                </div>
+                
+                <div class="qr-scanner mb-6">
+                    <div class="absolute inset-4 flex items-center justify-center">
+                        <i class="fas fa-qrcode text-4xl text-blue-600 opacity-50"></i>
+                    </div>
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button onclick="hideQRScanner()" class="flex-1 px-4 py-2 text-gray-600 border border-gray-300 rounded-lg">
+                        取消
+                    </button>
+                    <button onclick="simulateQRScan()" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg">
+                        模拟扫描
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 活动详情模态框 -->
+    <div id="activityDetailModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-end justify-center min-h-screen">
+            <div class="bg-white rounded-t-2xl w-full max-h-[80vh] overflow-hidden">
+                <div class="flex items-center justify-between p-5 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">活动详情</h3>
+                    <button onclick="hideActivityDetail()" class="w-8 h-8 flex items-center justify-center text-gray-500">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto" id="activityDetailContent">
+                    <!-- 详情内容将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 评价反思模态框 -->
+    <div id="evaluationModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-end justify-center min-h-screen">
+            <div class="bg-white rounded-t-2xl w-full max-h-[80vh] overflow-hidden">
+                <div class="flex items-center justify-between p-5 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">活动评价</h3>
+                    <button onclick="hideEvaluationModal()" class="w-8 h-8 flex items-center justify-center text-gray-500">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto">
+                    <form id="evaluationForm">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">活动评分</label>
+                            <div class="star-rating" id="starRating">
+                                <i class="star fas fa-star" data-rating="1"></i>
+                                <i class="star fas fa-star" data-rating="2"></i>
+                                <i class="star fas fa-star" data-rating="3"></i>
+                                <i class="star fas fa-star" data-rating="4"></i>
+                                <i class="star fas fa-star" data-rating="5"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">活动反馈</label>
+                            <textarea 
+                                id="feedbackText" 
+                                rows="4" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="请分享您对本次活动的看法和建议..."></textarea>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">学习反思</label>
+                            <textarea 
+                                id="reflectionText" 
+                                rows="4" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                placeholder="请记录您的学习心得和收获..."></textarea>
+                        </div>
+                        
+                        <div class="flex space-x-3">
+                            <button type="button" onclick="hideEvaluationModal()" class="flex-1 px-4 py-2 text-gray-600 border border-gray-300 rounded-lg">
+                                取消
+                            </button>
+                            <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg">
+                                提交评价
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部Tab导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+        <div class="flex justify-around py-2">
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='index.html'">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs">首页</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='messages.html'">
+                <div class="relative">
+                    <i class="fas fa-bell text-lg mb-1"></i>
+                    <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" id="messageUnreadDot"></span>
+                </div>
+                <span class="text-xs">消息</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='profile.html'">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-xs">我的</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-blue-600">
+                <i class="fas fa-chalkboard-teacher text-lg mb-1"></i>
+                <span class="text-xs font-medium">活动</span>
+            </button>
+        </div>
+        <div class="safe-area-bottom"></div>
+    </nav>
+
+    <!-- 加载共享数据 -->
+    <script src="../shared/data/activities.js"></script>
+    <script src="../shared/data/users.js"></script>
+    <script src="../shared/components/html-components.js"></script>
+    
+    <script>
+        let currentFilters = {
+            grade: 'all',
+            evaluation: 'all',
+            year: '2024',
+            month: 'all'
+        };
+        
+        let currentRating = 0;
+        let currentActivityId = null;
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFilters();
+            renderActivities();
+            initializeStarRating();
+            initializeEvaluationForm();
+        });
+        
+        // 初始化筛选器
+        function initializeFilters() {
+            // 筛选按钮事件
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', function() {
+                    const filterType = this.dataset.filter;
+                    const filterValue = this.dataset.value;
+                    
+                    // 更新筛选状态
+                    document.querySelectorAll(`[data-filter="${filterType}"]`).forEach(btn => {
+                        btn.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    currentFilters[filterType] = filterValue;
+                    renderActivities();
+                });
+            });
+            
+            // 时间筛选器事件
+            document.getElementById('yearFilter').addEventListener('change', function() {
+                currentFilters.year = this.value;
+                renderActivities();
+            });
+            
+            document.getElementById('monthFilter').addEventListener('change', function() {
+                currentFilters.month = this.value;
+                renderActivities();
+            });
+        }
+        
+        // 渲染活动列表
+        function renderActivities() {
+            const activitiesList = document.getElementById('activitiesList');
+            const activities = window.activitiesData.teachingActivities;
+            const evaluations = window.activitiesData.evaluations;
+            const currentStudentId = 'student_001'; // 当前学员ID
+            
+            // 筛选活动
+            const filteredActivities = activities.filter(activity => {
+                // 规培年级筛选
+                if (currentFilters.grade !== 'all' && activity.category !== currentFilters.grade) {
+                    return false;
+                }
+                
+                // 时间筛选
+                const activityDate = new Date(activity.date);
+                const activityYear = activityDate.getFullYear().toString();
+                const activityMonth = (activityDate.getMonth() + 1).toString().padStart(2, '0');
+                
+                if (currentFilters.year !== activityYear) {
+                    return false;
+                }
+                
+                if (currentFilters.month !== 'all' && currentFilters.month !== activityMonth) {
+                    return false;
+                }
+                
+                // 评价状态筛选
+                if (currentFilters.evaluation !== 'all') {
+                    const hasEvaluation = evaluations.some(eval => 
+                        eval.activityId === activity.id && eval.studentId === currentStudentId
+                    );
+                    
+                    if (currentFilters.evaluation === 'completed' && !hasEvaluation) {
+                        return false;
+                    }
+                    
+                    if (currentFilters.evaluation === 'pending' && hasEvaluation) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            });
+            
+            // 生成活动卡片HTML
+            if (filteredActivities.length === 0) {
+                activitiesList.innerHTML = `
+                    <div class="text-center py-12">
+                        <i class="fas fa-calendar-times text-4xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500">暂无符合条件的教学活动</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            activitiesList.innerHTML = filteredActivities.map(activity => {
+                const hasEvaluation = evaluations.some(eval => 
+                    eval.activityId === activity.id && eval.studentId === currentStudentId
+                );
+                
+                const statusConfig = getActivityStatusConfig(activity.status);
+                const typeConfig = getActivityTypeConfig(activity.type);
+                
+                return `
+                    <div class="activity-card bg-white rounded-xl p-4 shadow-sm border border-gray-100 mb-4" 
+                         onclick="showActivityDetail('${activity.id}')">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-1">${activity.title}</h3>
+                                <div class="flex items-center space-x-2 text-sm text-gray-600">
+                                    <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                                        ${activity.category}
+                                    </span>
+                                    <span class="px-2 py-1 ${typeConfig.bgColor} ${typeConfig.textColor} rounded-full text-xs font-medium">
+                                        ${typeConfig.label}
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="px-2 py-1 ${statusConfig.bgColor} ${statusConfig.textColor} rounded-full text-xs font-medium">
+                                ${statusConfig.label}
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-2 mb-4">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-calendar-alt w-4 text-center mr-2"></i>
+                                <span>${formatDate(activity.date)} ${activity.time}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-map-marker-alt w-4 text-center mr-2"></i>
+                                <span>${activity.location}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-user-md w-4 text-center mr-2"></i>
+                                <span>${activity.teacher} · ${activity.department}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                ${activity.status === 'completed' && activity.evaluationRequired ? `
+                                    ${hasEvaluation ? `
+                                        <span class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded-full">
+                                            <i class="fas fa-check mr-1"></i>已评价
+                                        </span>
+                                    ` : `
+                                        <button onclick="event.stopPropagation(); showEvaluationModal('${activity.id}')" 
+                                                class="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded-full hover:bg-orange-200">
+                                            <i class="fas fa-star mr-1"></i>待评价
+                                        </button>
+                                    `}
+                                ` : ''}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                                ${activity.participants.length}/${activity.maxParticipants} 人参与
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // 获取活动状态配置
+        function getActivityStatusConfig(status) {
+            const configs = {
+                'planned': { label: '计划中', bgColor: 'bg-blue-100', textColor: 'text-blue-800' },
+                'ongoing': { label: '进行中', bgColor: 'bg-green-100', textColor: 'text-green-800' },
+                'completed': { label: '已完成', bgColor: 'bg-gray-100', textColor: 'text-gray-800' }
+            };
+            return configs[status] || configs['planned'];
+        }
+        
+        // 获取活动类型配置
+        function getActivityTypeConfig(type) {
+            const configs = {
+                'lecture': { label: '讲座', bgColor: 'bg-purple-100', textColor: 'text-purple-800' },
+                'practice': { label: '实践', bgColor: 'bg-green-100', textColor: 'text-green-800' },
+                'discussion': { label: '讨论', bgColor: 'bg-orange-100', textColor: 'text-orange-800' }
+            };
+            return configs[type] || configs['lecture'];
+        }
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('zh-CN', { 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'short'
+            });
+        }
+        
+        // 显示活动详情
+        function showActivityDetail(activityId) {
+            const activity = window.activitiesData.teachingActivities.find(a => a.id === activityId);
+            if (!activity) return;
+            
+            const statusConfig = getActivityStatusConfig(activity.status);
+            const typeConfig = getActivityTypeConfig(activity.type);
+            
+            const detailContent = document.getElementById('activityDetailContent');
+            detailContent.innerHTML = `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-xl font-semibold text-gray-900 mb-2">${activity.title}</h2>
+                        <div class="flex items-center space-x-2 mb-4">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">
+                                ${activity.category}
+                            </span>
+                            <span class="px-2 py-1 ${typeConfig.bgColor} ${typeConfig.textColor} rounded-full text-xs font-medium">
+                                ${typeConfig.label}
+                            </span>
+                            <span class="px-2 py-1 ${statusConfig.bgColor} ${statusConfig.textColor} rounded-full text-xs font-medium">
+                                ${statusConfig.label}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex items-center text-gray-600">
+                            <i class="fas fa-calendar-alt w-5 text-center mr-3"></i>
+                            <span>${formatDate(activity.date)} ${activity.time}</span>
+                        </div>
+                        <div class="flex items-center text-gray-600">
+                            <i class="fas fa-map-marker-alt w-5 text-center mr-3"></i>
+                            <span>${activity.location}</span>
+                        </div>
+                        <div class="flex items-center text-gray-600">
+                            <i class="fas fa-user-md w-5 text-center mr-3"></i>
+                            <span>${activity.teacher} · ${activity.department}</span>
+                        </div>
+                        <div class="flex items-center text-gray-600">
+                            <i class="fas fa-users w-5 text-center mr-3"></i>
+                            <span>${activity.participants.length}/${activity.maxParticipants} 人参与</span>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-semibold text-gray-900 mb-2">活动描述</h3>
+                        <p class="text-gray-600 leading-relaxed">${activity.description}</p>
+                    </div>
+                    
+                    ${activity.materials && activity.materials.length > 0 ? `
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-2">教学资料</h3>
+                            <div class="space-y-2">
+                                ${activity.materials.map(material => `
+                                    <div class="flex items-center text-gray-600">
+                                        <i class="fas fa-file-alt w-5 text-center mr-3"></i>
+                                        <span>${material}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    ${activity.status === 'ongoing' || activity.status === 'planned' ? `
+                        <div class="pt-4 border-t border-gray-200">
+                            <button onclick="showQRScanner()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium">
+                                <i class="fas fa-qrcode mr-2"></i>扫码签到
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('activityDetailModal').classList.remove('hidden');
+        }
+        
+        // 隐藏活动详情
+        function hideActivityDetail() {
+            document.getElementById('activityDetailModal').classList.add('hidden');
+        }
+        
+        // 显示QR扫描器
+        function showQRScanner() {
+            document.getElementById('qrScannerModal').classList.remove('hidden');
+        }
+        
+        // 隐藏QR扫描器
+        function hideQRScanner() {
+            document.getElementById('qrScannerModal').classList.add('hidden');
+        }
+        
+        // 模拟QR扫描
+        function simulateQRScan() {
+            hideQRScanner();
+            
+            // 模拟签到成功
+            setTimeout(() => {
+                alert('签到成功！\n活动：心血管疾病诊疗规范讲座\n时间：' + new Date().toLocaleString('zh-CN'));
+                renderActivities(); // 刷新活动列表
+            }, 500);
+        }
+        
+        // 显示评价模态框
+        function showEvaluationModal(activityId) {
+            currentActivityId = activityId;
+            currentRating = 0;
+            
+            // 重置表单
+            document.getElementById('evaluationForm').reset();
+            document.querySelectorAll('.star').forEach(star => {
+                star.classList.remove('active');
+            });
+            
+            document.getElementById('evaluationModal').classList.remove('hidden');
+        }
+        
+        // 隐藏评价模态框
+        function hideEvaluationModal() {
+            document.getElementById('evaluationModal').classList.add('hidden');
+            currentActivityId = null;
+            currentRating = 0;
+        }
+        
+        // 初始化星级评分
+        function initializeStarRating() {
+            document.querySelectorAll('.star').forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    currentRating = rating;
+                    
+                    document.querySelectorAll('.star').forEach((s, index) => {
+                        if (index < rating) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                });
+                
+                star.addEventListener('mouseover', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    
+                    document.querySelectorAll('.star').forEach((s, index) => {
+                        if (index < rating) {
+                            s.style.color = '#fbbf24';
+                        } else {
+                            s.style.color = '#d1d5db';
+                        }
+                    });
+                });
+            });
+            
+            document.getElementById('starRating').addEventListener('mouseleave', function() {
+                document.querySelectorAll('.star').forEach((s, index) => {
+                    if (index < currentRating) {
+                        s.style.color = '#fbbf24';
+                    } else {
+                        s.style.color = '#d1d5db';
+                    }
+                });
+            });
+        }
+        
+        // 初始化评价表单
+        function initializeEvaluationForm() {
+            document.getElementById('evaluationForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (currentRating === 0) {
+                    alert('请选择评分');
+                    return;
+                }
+                
+                const feedback = document.getElementById('feedbackText').value.trim();
+                const reflection = document.getElementById('reflectionText').value.trim();
+                
+                if (!feedback) {
+                    alert('请填写活动反馈');
+                    return;
+                }
+                
+                if (!reflection) {
+                    alert('请填写学习反思');
+                    return;
+                }
+                
+                // 模拟提交评价
+                const evaluation = {
+                    id: `eval_${Date.now()}`,
+                    activityId: currentActivityId,
+                    studentId: 'student_001',
+                    rating: currentRating,
+                    feedback: feedback,
+                    reflection: reflection,
+                    submittedAt: new Date().toISOString().split('T')[0]
+                };
+                
+                // 添加到评价数据中
+                window.activitiesData.evaluations.push(evaluation);
+                
+                hideEvaluationModal();
+                
+                // 显示成功提示
+                setTimeout(() => {
+                    alert('评价提交成功！感谢您的反馈。');
+                    renderActivities(); // 刷新活动列表
+                }, 300);
+            });
+        }
+        
+        // 点击模态框背景关闭
+        document.getElementById('qrScannerModal').addEventListener('click', function(e) {
+            if (e.target === this) hideQRScanner();
+        });
+        
+        document.getElementById('activityDetailModal').addEventListener('click', function(e) {
+            if (e.target === this) hideActivityDetail();
+        });
+        
+        document.getElementById('evaluationModal').addEventListener('click', function(e) {
+            if (e.target === this) hideEvaluationModal();
+        });
+    </script>
+</body>
+</html>

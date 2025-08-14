@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轮转安排 - 学员APP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        :root {
+            --primary-color: #2563EB;
+            --primary-light: #3B82F6;
+            --primary-dark: #1D4ED8;
+        }
+        
+        .safe-area-top { height: 44px; }
+        .safe-area-bottom { height: 34px; }
+        
+        /* 时间轴样式 */
+        .timeline {
+            position: relative;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #E5E7EB;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 50px;
+            margin-bottom: 24px;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: 12px;
+            top: 8px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid #E5E7EB;
+            background: white;
+            z-index: 1;
+        }
+        
+        .timeline-dot.completed {
+            border-color: #10B981;
+            background: #10B981;
+        }
+        
+        .timeline-dot.current {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+        }
+        
+        .timeline-dot.planned {
+            border-color: #D1D5DB;
+            background: white;
+        }
+        
+        .rotation-card {
+            transition: all 0.3s ease;
+        }
+        
+        .rotation-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .rotation-card.current {
+            border: 2px solid var(--primary-color);
+            background: linear-gradient(135deg, #EBF4FF 0%, #DBEAFE 100%);
+        }
+        
+        .rotation-card.completed {
+            border: 1px solid #D1FAE5;
+            background: #F0FDF4;
+        }
+        
+        .rotation-card.planned {
+            border: 1px solid #F3F4F6;
+            background: #FAFAFA;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans theme-student">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span id="current-time">9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 页面头部 -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="flex items-center justify-between px-5 py-4">
+            <div class="flex items-center space-x-3">
+                <button onclick="window.history.back()" class="w-8 h-8 flex items-center justify-center text-gray-600">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 class="text-lg font-semibold text-gray-900">轮转安排</h1>
+            </div>
+            <button class="w-8 h-8 flex items-center justify-center text-gray-600">
+                <i class="fas fa-calendar-plus"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="px-5 py-6 pb-24">
+        <!-- 轮转总体进度 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">培训总进度</h3>
+                <span class="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">进行中</span>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">培训期间</span>
+                    <span class="text-sm font-medium">2023.09.01 - 2026.08.31</span>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">已完成轮转</span>
+                    <span class="text-sm font-medium">8/36 个月</span>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">导师</span>
+                    <span class="text-sm font-medium text-blue-600">王导师</span>
+                </div>
+                
+                <!-- 总进度条 -->
+                <div class="mt-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">总体进度</span>
+                        <span class="text-sm font-medium">22%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div class="bg-blue-600 h-3 rounded-full transition-all duration-500" style="width: 22%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 轮转时间轴 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-5">轮转时间轴</h3>
+            
+            <div class="timeline" id="rotationTimeline">
+                <!-- 轮转项目将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部Tab导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+        <div class="flex justify-around py-2">
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='index.html'">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs">首页</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='messages.html'">
+                <i class="fas fa-bell text-lg mb-1"></i>
+                <span class="text-xs">消息</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='profile.html'">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-xs">我的</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-blue-600" onclick="showMoreMenu()">
+                <i class="fas fa-th text-lg mb-1"></i>
+                <span class="text-xs font-medium">更多</span>
+            </button>
+        </div>
+        <div class="safe-area-bottom"></div>
+    </nav>
+
+    <!-- 更多功能菜单 -->
+    <div id="moreMenu" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-end justify-center min-h-screen">
+            <div class="bg-white rounded-t-2xl w-full max-h-[60vh] overflow-hidden">
+                <div class="flex items-center justify-between p-5 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">更多功能</h3>
+                    <button onclick="hideMoreMenu()" class="w-8 h-8 flex items-center justify-center text-gray-500">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-5">
+                    <div class="grid grid-cols-3 gap-4">
+                        <button onclick="window.location.href='rotation.html'" class="flex flex-col items-center p-4 rounded-lg bg-blue-50">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-blue-600">轮转安排</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/activities.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-chalkboard-teacher text-green-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">教学活动</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/exams.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-clipboard-check text-purple-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">考核</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/communication.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-comments text-orange-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">交流记录</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/settings.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-cog text-gray-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">设置</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轮转详情模态框 -->
+    <div id="rotationModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl w-full max-w-sm max-h-[80vh] overflow-hidden">
+                <div class="flex items-center justify-between p-5 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">轮转详情</h3>
+                    <button onclick="hideRotationModal()" class="w-8 h-8 flex items-center justify-center text-gray-500">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto" id="rotationModalContent">
+                    <!-- 内容将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载共享数据 -->
+    <script src="../shared/data/users.js"></script>
+    <script src="../shared/data/rotations.js"></script>
+    <script src="../shared/components/html-components.js"></script>
+    
+    <script>
+        // 初始化页面数据
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            loadRotationData();
+        });
+        
+        // 更新时间
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        setInterval(updateTime, 60000);
+        
+        // 加载轮转数据
+        function loadRotationData() {
+            if (!window.rotationsData || !window.usersData) {
+                console.error('数据未加载');
+                return;
+            }
+            
+            // 获取当前学员的轮转计划
+            const currentStudent = window.usersData.students[0]; // 张小明
+            const rotationPlan = window.rotationsData.rotationPlans.find(plan => 
+                plan.studentId === currentStudent.id
+            );
+            
+            if (!rotationPlan) {
+                console.error('未找到轮转计划');
+                return;
+            }
+            
+            // 渲染轮转时间轴
+            renderRotationTimeline(rotationPlan);
+        }
+        
+        // 渲染轮转时间轴
+        function renderRotationTimeline(rotationPlan) {
+            const timeline = document.getElementById('rotationTimeline');
+            timeline.innerHTML = '';
+            
+            rotationPlan.rotations.forEach((rotation, index) => {
+                const timelineItem = document.createElement('div');
+                timelineItem.className = 'timeline-item';
+                
+                // 获取带教老师信息
+                const teacher = window.usersData.teachers.find(t => t.id === rotation.teacherId) || 
+                               { name: rotation.teacherName, phone: '联系方式待更新', title: '带教老师' };
+                
+                // 计算轮转进度
+                let progress = 0;
+                if (rotation.status === 'completed') {
+                    progress = 100;
+                } else if (rotation.status === 'current') {
+                    const startDate = new Date(rotation.startDate);
+                    const endDate = new Date(rotation.endDate);
+                    const currentDate = new Date();
+                    const totalDays = (endDate - startDate) / (1000 * 60 * 60 * 24);
+                    const passedDays = Math.max(0, (currentDate - startDate) / (1000 * 60 * 60 * 24));
+                    progress = Math.min(100, Math.max(0, (passedDays / totalDays) * 100));
+                }
+                
+                timelineItem.innerHTML = `
+                    <div class="timeline-dot ${rotation.status}"></div>
+                    <div class="rotation-card ${rotation.status} bg-white rounded-xl p-4 shadow-sm cursor-pointer" 
+                         onclick="showRotationDetail('${rotation.id}')">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <h4 class="font-semibold text-gray-900">${rotation.subDepartment}</h4>
+                                <span class="px-2 py-1 text-xs font-medium rounded-full ${getStatusBadgeClass(rotation.status)}">
+                                    ${getStatusText(rotation.status)}
+                                </span>
+                            </div>
+                            <span class="text-sm text-gray-500">${rotation.duration}个月</span>
+                        </div>
+                        
+                        <div class="space-y-2 mb-3">
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-calendar-alt w-4 text-center mr-2"></i>
+                                <span>${formatDate(rotation.startDate)} - ${formatDate(rotation.endDate)}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-user-md w-4 text-center mr-2"></i>
+                                <span>${teacher.name} · ${teacher.title}</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-600">
+                                <i class="fas fa-phone w-4 text-center mr-2"></i>
+                                <span>${teacher.phone || '联系方式待更新'}</span>
+                            </div>
+                        </div>
+                        
+                        ${rotation.status !== 'planned' ? `
+                            <div class="mt-3">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="text-xs text-gray-600">轮转进度</span>
+                                    <span class="text-xs font-medium">${Math.round(progress)}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="h-1.5 rounded-full transition-all duration-500 ${getProgressBarClass(rotation.status)}" 
+                                         style="width: ${progress}%"></div>
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        ${rotation.evaluation ? `
+                            <div class="mt-3 pt-3 border-t border-gray-100">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs text-gray-600">出科成绩</span>
+                                    <span class="text-sm font-medium text-green-600">${rotation.evaluation.score}分</span>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                timeline.appendChild(timelineItem);
+            });
+        }
+        
+        // 获取状态徽章样式
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case 'completed': return 'bg-green-100 text-green-800';
+                case 'current': return 'bg-blue-100 text-blue-800';
+                case 'planned': return 'bg-gray-100 text-gray-600';
+                default: return 'bg-gray-100 text-gray-600';
+            }
+        }
+        
+        // 获取状态文本
+        function getStatusText(status) {
+            switch (status) {
+                case 'completed': return '已完成';
+                case 'current': return '进行中';
+                case 'planned': return '计划中';
+                default: return '未知';
+            }
+        }
+        
+        // 获取进度条样式
+        function getProgressBarClass(status) {
+            switch (status) {
+                case 'completed': return 'bg-green-500';
+                case 'current': return 'bg-blue-500';
+                default: return 'bg-gray-400';
+            }
+        }
+        
+        // 格式化日期
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+        }
+        
+        // 显示轮转详情
+        function showRotationDetail(rotationId) {
+            const currentStudent = window.usersData.students[0];
+            const rotationPlan = window.rotationsData.rotationPlans.find(plan => 
+                plan.studentId === currentStudent.id
+            );
+            const rotation = rotationPlan.rotations.find(r => r.id === rotationId);
+            const teacher = window.usersData.teachers.find(t => t.id === rotation.teacherId) || 
+                           { name: rotation.teacherName, phone: '联系方式待更新', title: '带教老师', email: '邮箱待更新' };
+            
+            const modalContent = document.getElementById('rotationModalContent');
+            modalContent.innerHTML = `
+                <div class="space-y-4">
+                    <div class="text-center pb-4 border-b border-gray-100">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-1">${rotation.subDepartment}</h4>
+                        <p class="text-sm text-gray-500">${rotation.department}</p>
+                        <span class="inline-block mt-2 px-3 py-1 text-xs font-medium rounded-full ${getStatusBadgeClass(rotation.status)}">
+                            ${getStatusText(rotation.status)}
+                        </span>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-sm text-gray-600">轮转时间</span>
+                            <span class="text-sm font-medium">${formatDate(rotation.startDate)} - ${formatDate(rotation.endDate)}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-sm text-gray-600">轮转时长</span>
+                            <span class="text-sm font-medium">${rotation.duration}个月</span>
+                        </div>
+                    </div>
+                    
+                    <div class="pt-4 border-t border-gray-100">
+                        <h5 class="font-medium text-gray-900 mb-3">带教老师信息</h5>
+                        <div class="space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">姓名</span>
+                                <span class="text-sm font-medium">${teacher.name}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">职称</span>
+                                <span class="text-sm font-medium">${teacher.title}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">联系电话</span>
+                                <a href="tel:${teacher.phone}" class="text-sm font-medium text-blue-600">${teacher.phone || '待更新'}</a>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">邮箱</span>
+                                <a href="mailto:${teacher.email}" class="text-sm font-medium text-blue-600">${teacher.email || '待更新'}</a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    ${rotation.evaluation ? `
+                        <div class="pt-4 border-t border-gray-100">
+                            <h5 class="font-medium text-gray-900 mb-3">出科评价</h5>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span class="text-sm text-gray-600">出科成绩</span>
+                                    <span class="text-sm font-medium text-green-600">${rotation.evaluation.score}分</span>
+                                </div>
+                                <div>
+                                    <span class="text-sm text-gray-600">评价反馈</span>
+                                    <p class="text-sm text-gray-900 mt-1 p-3 bg-gray-50 rounded-lg">${rotation.evaluation.feedback}</p>
+                                </div>
+                            </div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="pt-4 border-t border-gray-100">
+                        <div class="flex space-x-3">
+                            <button onclick="window.location.href='tel:${teacher.phone}'" 
+                                    class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg text-sm font-medium">
+                                <i class="fas fa-phone mr-2"></i>联系老师
+                            </button>
+                            <button onclick="hideRotationModal()" 
+                                    class="flex-1 bg-gray-100 text-gray-700 py-2 px-4 rounded-lg text-sm font-medium">
+                                关闭
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('rotationModal').classList.remove('hidden');
+        }
+        
+        // 隐藏轮转详情模态框
+        function hideRotationModal() {
+            document.getElementById('rotationModal').classList.add('hidden');
+        }
+        
+        // 更多菜单功能
+        function showMoreMenu() {
+            document.getElementById('moreMenu').classList.remove('hidden');
+        }
+        
+        function hideMoreMenu() {
+            document.getElementById('moreMenu').classList.add('hidden');
+        }
+        
+        // 点击背景关闭模态框
+        document.getElementById('moreMenu').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideMoreMenu();
+            }
+        });
+        
+        document.getElementById('rotationModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideRotationModal();
+            }
+        });
+    </script>
+</body>
+</html>

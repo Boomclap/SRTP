@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学员APP - 消息中心</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        :root {
+            --primary-color: #2563EB;
+            --primary-light: #3B82F6;
+            --primary-dark: #1D4ED8;
+        }
+
+        .safe-area-top {
+            height: 44px;
+        }
+
+        .safe-area-bottom {
+            height: 34px;
+        }
+
+        /* Tab切换动画 */
+        .tab-indicator {
+            transition: transform 0.3s ease;
+        }
+
+        /* 消息卡片动画 */
+        .message-card {
+            transition: all 0.2s ease;
+        }
+
+        .message-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 未读消息红点 */
+        .unread-dot {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background-color: #EF4444;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        /* 重要消息标识 */
+        .important-badge {
+            background: linear-gradient(45deg, #EF4444, #F59E0B);
+        }
+
+        /* 滚动条隐藏 */
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 行数限制 */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-clamp: 2;
+            /* 标准属性 */
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans theme-student">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 页面头部 -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="flex items-center justify-between px-5 py-4">
+            <div class="flex items-center space-x-3">
+                <button onclick="window.location.href='index.html'"
+                    class="w-8 h-8 flex items-center justify-center text-gray-600">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 class="text-xl font-semibold text-gray-900">消息中心</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button class="w-8 h-8 flex items-center justify-center text-gray-600" onclick="markAllAsRead()">
+                    <i class="fas fa-check-double"></i>
+                </button>
+                <button class="w-8 h-8 flex items-center justify-center text-gray-600">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 消息分类Tab -->
+        <div class="relative">
+            <div class="flex px-5 space-x-6 overflow-x-auto scrollbar-hide">
+                <button class="tab-btn flex-shrink-0 pb-3 text-sm font-medium text-blue-600 border-b-2 border-blue-600"
+                    data-category="all" onclick="switchCategory('all')">
+                    全部
+                    <span class="ml-1 px-1.5 py-0.5 text-xs bg-blue-100 text-blue-600 rounded-full"
+                        id="count-all">0</span>
+                </button>
+                <button
+                    class="tab-btn flex-shrink-0 pb-3 text-sm font-medium text-gray-500 border-b-2 border-transparent"
+                    data-category="教学活动" onclick="switchCategory('教学活动')">
+                    教学活动
+                    <span class="ml-1 px-1.5 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full relative"
+                        id="count-教学活动">
+                        0
+                        <span class="unread-dot hidden" id="dot-教学活动"></span>
+                    </span>
+                </button>
+                <button
+                    class="tab-btn flex-shrink-0 pb-3 text-sm font-medium text-gray-500 border-b-2 border-transparent"
+                    data-category="考试" onclick="switchCategory('考试')">
+                    考试
+                    <span class="ml-1 px-1.5 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full relative"
+                        id="count-考试">
+                        0
+                        <span class="unread-dot hidden" id="dot-考试"></span>
+                    </span>
+                </button>
+                <button
+                    class="tab-btn flex-shrink-0 pb-3 text-sm font-medium text-gray-500 border-b-2 border-transparent"
+                    data-category="审核" onclick="switchCategory('审核')">
+                    审核
+                    <span class="ml-1 px-1.5 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full relative"
+                        id="count-审核">
+                        0
+                        <span class="unread-dot hidden" id="dot-审核"></span>
+                    </span>
+                </button>
+                <button
+                    class="tab-btn flex-shrink-0 pb-3 text-sm font-medium text-gray-500 border-b-2 border-transparent"
+                    data-category="档案" onclick="switchCategory('档案')">
+                    档案
+                    <span class="ml-1 px-1.5 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full relative"
+                        id="count-档案">
+                        0
+                        <span class="unread-dot hidden" id="dot-档案"></span>
+                    </span>
+                </button>
+                <button
+                    class="tab-btn flex-shrink-0 pb-3 text-sm font-medium text-gray-500 border-b-2 border-transparent"
+                    data-category="系统" onclick="switchCategory('系统')">
+                    系统
+                    <span class="ml-1 px-1.5 py-0.5 text-xs bg-gray-100 text-gray-600 rounded-full relative"
+                        id="count-系统">
+                        0
+                        <span class="unread-dot hidden" id="dot-系统"></span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 消息列表 -->
+    <div class="px-5 py-4 pb-24" id="messageContainer">
+        <!-- 加载中状态 -->
+        <div class="text-center py-12" id="loadingState">
+            <div class="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4">
+            </div>
+            <p class="text-gray-500">加载中...</p>
+        </div>
+    </div>
+
+    <!-- 消息详情模态框 -->
+    <div id="messageModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-end justify-center min-h-screen">
+            <div class="bg-white rounded-t-2xl w-full max-h-[80vh] overflow-hidden">
+                <div class="flex items-center justify-between p-5 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900" id="modalTitle">消息详情</h3>
+                    <button onclick="closeModal()" class="w-8 h-8 flex items-center justify-center text-gray-500">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto" id="modalContent">
+                    <!-- 详情内容 -->
+                </div>
+                <div class="p-5 border-t border-gray-200" id="modalActions">
+                    <!-- 操作按钮 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部Tab导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+        <div class="flex justify-around py-2">
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='index.html'">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs">首页</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-blue-600">
+                <div class="relative">
+                    <i class="fas fa-bell text-lg mb-1"></i>
+                    <span class="unread-dot" id="navUnreadDot"></span>
+                </div>
+                <span class="text-xs font-medium">消息</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='profile.html'">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-xs">我的</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="showMoreMenu()">
+                <i class="fas fa-th text-lg mb-1"></i>
+                <span class="text-xs">更多</span>
+            </button>
+        </div>
+        <div class="safe-area-bottom"></div>
+    </nav>
+
+    <!-- 更多功能菜单 -->
+    <div id="moreMenu" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-end justify-center min-h-screen">
+            <div class="bg-white rounded-t-2xl w-full max-h-[60vh] overflow-hidden">
+                <div class="flex items-center justify-between p-5 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">更多功能</h3>
+                    <button onclick="hideMoreMenu()" class="w-8 h-8 flex items-center justify-center text-gray-500">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-5">
+                    <div class="grid grid-cols-3 gap-4">
+                        <button onclick="window.location.href='../pages/rotation.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">轮转安排</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/activities.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-chalkboard-teacher text-green-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">教学活动</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/exams.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-clipboard-check text-purple-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">考核</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/communication.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-comments text-orange-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">交流记录</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/settings.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-cog text-gray-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">设置</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载共享数据 -->
+    <script src="../shared/data/messages.js"></script>
+    <script src="../shared/data/users.js"></script>
+    <script src="../shared/components/html-components.js"></script>
+
+    <script>
+        let currentCategory = 'all';
+        let messageList = [];
+        let messageStats = {};
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function () {
+            loadMessages();
+            updateMessageCounts();
+            renderMessages();
+        });
+
+        // 加载消息数据
+        function loadMessages() {
+            if (window.messagesData) {
+                messageList = window.messagesData.messageList.filter(msg => msg.recipientId === 'student_001');
+                messageStats = window.messagesData.messageStats.student_001 || {};
+            }
+
+            // 隐藏加载状态
+            document.getElementById('loadingState').style.display = 'none';
+        }
+
+        // 更新消息计数
+        function updateMessageCounts() {
+            const stats = messageStats.byCategory || {};
+
+            // 更新各分类计数
+            Object.keys(stats).forEach(category => {
+                const countEl = document.getElementById(`count-${category}`);
+                const dotEl = document.getElementById(`dot-${category}`);
+
+                if (countEl) {
+                    countEl.textContent = stats[category].total;
+                }
+
+                if (dotEl && stats[category].unread > 0) {
+                    dotEl.classList.remove('hidden');
+                } else if (dotEl) {
+                    dotEl.classList.add('hidden');
+                }
+            });
+
+            // 更新全部计数
+            const allCountEl = document.getElementById('count-all');
+            if (allCountEl) {
+                allCountEl.textContent = messageStats.total || 0;
+            }
+
+            // 更新导航栏未读提示
+            const navDot = document.getElementById('navUnreadDot');
+            if (navDot) {
+                if (messageStats.unread > 0) {
+                    navDot.classList.remove('hidden');
+                } else {
+                    navDot.classList.add('hidden');
+                }
+            }
+        }
+
+        // 切换分类
+        function switchCategory(category) {
+            currentCategory = category;
+
+            // 更新Tab样式
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'border-blue-600');
+                btn.classList.add('text-gray-500', 'border-transparent');
+            });
+
+            const activeTab = document.querySelector(`[data-category="${category}"]`);
+            if (activeTab) {
+                activeTab.classList.remove('text-gray-500', 'border-transparent');
+                activeTab.classList.add('text-blue-600', 'border-blue-600');
+            }
+
+            renderMessages();
+        }
+
+        // 渲染消息列表
+        function renderMessages() {
+            const container = document.getElementById('messageContainer');
+            let filteredMessages = messageList;
+
+            if (currentCategory !== 'all') {
+                filteredMessages = messageList.filter(msg => msg.category === currentCategory);
+            }
+
+            // 按时间排序，未读消息优先
+            filteredMessages.sort((a, b) => {
+                if (a.isRead !== b.isRead) {
+                    return a.isRead ? 1 : -1; // 未读消息在前
+                }
+                return new Date(b.createdAt) - new Date(a.createdAt); // 时间倒序
+            });
+
+            if (filteredMessages.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-inbox text-gray-400 text-2xl"></i>
+                        </div>
+                        <p class="text-gray-500">暂无${currentCategory === 'all' ? '' : currentCategory}消息</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const messageHTML = filteredMessages.map(message => createMessageCard(message)).join('');
+            container.innerHTML = messageHTML;
+        }
+
+        // 创建消息卡片
+        function createMessageCard(message) {
+            const messageType = window.messagesData.messageTypes[message.type] || {};
+            const timeAgo = getTimeAgo(message.createdAt);
+
+            return `
+                <div class="message-card bg-white rounded-xl border ${message.isRead ? 'border-gray-100' : 'border-blue-200 bg-blue-50'} p-4 mb-3 cursor-pointer" 
+                     onclick="openMessageDetail('${message.id}')">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0 relative">
+                            <div class="w-10 h-10 ${messageType.bgColor || 'bg-gray-100'} rounded-lg flex items-center justify-center">
+                                <i class="${messageType.icon || 'fas fa-bell'} ${messageType.textColor || 'text-gray-600'} text-sm"></i>
+                            </div>
+                            ${!message.isRead ? '<div class="unread-dot"></div>' : ''}
+                        </div>
+                        
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between mb-1">
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="text-sm font-medium text-gray-900 truncate">${message.title}</h4>
+                                    ${message.isImportant ? '<span class="important-badge w-2 h-2 rounded-full"></span>' : ''}
+                                </div>
+                                <span class="text-xs text-gray-400 flex-shrink-0">${timeAgo}</span>
+                            </div>
+                            
+                            <p class="text-sm text-gray-600 line-clamp-2 mb-2">${message.content}</p>
+                            
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-gray-500">${message.sender}</span>
+                                ${message.actionRequired ?
+                    `<span class="text-xs ${messageType.textColor || 'text-blue-600'} font-medium">${message.actionText}</span>` :
+                    ''
+                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 打开消息详情
+        function openMessageDetail(messageId) {
+            const message = messageList.find(msg => msg.id === messageId);
+            if (!message) return;
+
+            // 标记为已读
+            if (!message.isRead) {
+                message.isRead = true;
+
+                // 更新统计数据
+                messageStats.unread = Math.max(0, messageStats.unread - 1);
+                if (messageStats.byCategory && messageStats.byCategory[message.category]) {
+                    messageStats.byCategory[message.category].unread = Math.max(0, messageStats.byCategory[message.category].unread - 1);
+                }
+
+                updateMessageCounts();
+                renderMessages();
+            }
+
+            const messageType = window.messagesData.messageTypes[message.type] || {};
+
+            document.getElementById('modalTitle').textContent = message.title;
+            document.getElementById('modalContent').innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 ${messageType.bgColor || 'bg-gray-100'} rounded-lg flex items-center justify-center">
+                            <i class="${messageType.icon || 'fas fa-bell'} ${messageType.textColor || 'text-gray-600'} text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">${message.sender}</p>
+                            <p class="text-xs text-gray-500">${formatDateTime(message.createdAt)}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="prose prose-sm max-w-none">
+                        <p class="text-gray-700 leading-relaxed">${message.content}</p>
+                    </div>
+                    
+                    ${message.isImportant ?
+                    '<div class="flex items-center space-x-2 p-3 bg-red-50 border border-red-200 rounded-lg"><i class="fas fa-exclamation-triangle text-red-500"></i><span class="text-sm text-red-700">重要消息</span></div>' :
+                    ''
+                }
+                </div>
+            `;
+
+            document.getElementById('modalActions').innerHTML = message.actionRequired ?
+                `<button class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors" onclick="handleMessageAction('${message.id}')">${message.actionText}</button>` :
+                '<button class="w-full bg-gray-100 text-gray-700 py-3 rounded-lg font-medium" onclick="closeModal()">知道了</button>';
+
+            document.getElementById('messageModal').classList.remove('hidden');
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('messageModal').classList.add('hidden');
+        }
+
+        // 处理消息操作
+        function handleMessageAction(messageId) {
+            const message = messageList.find(msg => msg.id === messageId);
+            if (!message) return;
+
+            // 根据不同的消息类型执行不同的操作
+            switch (message.type) {
+                case 'teaching_activity':
+                    // 跳转到教学活动页面
+                    window.location.href = '../pages/activities.html';
+                    break;
+                case 'exam':
+                    // 跳转到考试页面
+                    window.location.href = '../pages/exams.html';
+                    break;
+                case 'archive':
+                    // 跳转到档案页面
+                    window.location.href = '../pages/profile.html';
+                    break;
+                case 'review':
+                    // 跳转到交流记录页面
+                    window.location.href = '../pages/communication.html';
+                    break;
+                default:
+                    closeModal();
+            }
+        }
+
+        // 全部标记为已读
+        function markAllAsRead() {
+            let hasUnread = false;
+
+            messageList.forEach(msg => {
+                if (!msg.isRead) {
+                    msg.isRead = true;
+                    hasUnread = true;
+                }
+            });
+
+            if (hasUnread) {
+                // 更新统计数据
+                messageStats.unread = 0;
+                if (messageStats.byCategory) {
+                    Object.keys(messageStats.byCategory).forEach(category => {
+                        messageStats.byCategory[category].unread = 0;
+                    });
+                }
+
+                updateMessageCounts();
+                renderMessages();
+
+                // 显示提示
+                showToast('所有消息已标记为已读');
+            } else {
+                showToast('没有未读消息');
+            }
+        }
+
+        // 计算时间差
+        function getTimeAgo(dateString) {
+            const now = new Date();
+            const messageDate = new Date(dateString);
+            const diffInMinutes = Math.floor((now - messageDate) / (1000 * 60));
+
+            if (diffInMinutes < 1) return '刚刚';
+            if (diffInMinutes < 60) return `${diffInMinutes}分钟前`;
+
+            const diffInHours = Math.floor(diffInMinutes / 60);
+            if (diffInHours < 24) return `${diffInHours}小时前`;
+
+            const diffInDays = Math.floor(diffInHours / 24);
+            if (diffInDays < 7) return `${diffInDays}天前`;
+
+            return messageDate.toLocaleDateString('zh-CN');
+        }
+
+        // 格式化完整日期时间
+        function formatDateTime(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // 显示提示消息
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed top-20 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-80 text-white px-4 py-2 rounded-lg text-sm z-50';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 2000);
+        }
+
+        // 更多菜单功能
+        function showMoreMenu() {
+            document.getElementById('moreMenu').classList.remove('hidden');
+        }
+        
+        function hideMoreMenu() {
+            document.getElementById('moreMenu').classList.add('hidden');
+        }
+
+        // 点击模态框背景关闭
+        document.getElementById('messageModal').addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+        
+        // 点击更多菜单背景关闭
+        document.getElementById('moreMenu').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideMoreMenu();
+            }
+        });
+    </script>
+</body>
+
+</html>

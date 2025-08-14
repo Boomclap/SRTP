@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>科室管理员APP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #EA580C;
+            --primary-light: #F97316;
+        }
+        .safe-area-top { height: 44px; }
+        .safe-area-bottom { height: 34px; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="px-5 py-6">
+        <!-- 页面标题 -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                <i class="fas fa-users-cog text-white text-2xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">科室管理员APP</h1>
+            <p class="text-gray-600">科室培训工作的全面管理系统</p>
+        </div>
+
+        <!-- 功能模块预览 -->
+        <div class="space-y-4 mb-8">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-chart-pie text-orange-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">首页</h3>
+                        <p class="text-sm text-gray-500">科室概况与统计分析</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-folder-open text-blue-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">档案管理</h3>
+                        <p class="text-sm text-gray-500">学员教师档案审核管理</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-calendar-alt text-green-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">轮转安排</h3>
+                        <p class="text-sm text-gray-500">轮转计划制定与排班</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-users text-purple-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">学员管理</h3>
+                        <p class="text-sm text-gray-500">学员状态与导师分配</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-chalkboard-teacher text-indigo-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">教学活动管理</h3>
+                        <p class="text-sm text-gray-500">教学计划制定与审核</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-clipboard-check text-red-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">考核</h3>
+                        <p class="text-sm text-gray-500">考试推送与成绩分析</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 开发状态提示 -->
+        <div class="bg-orange-50 border border-orange-200 rounded-xl p-4 text-center">
+            <i class="fas fa-info-circle text-orange-600 mb-2"></i>
+            <p class="text-orange-800 font-medium mb-1">原型开发中</p>
+            <p class="text-orange-600 text-sm">完整功能界面正在开发中，敬请期待</p>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe">
+        <div class="flex justify-around py-2">
+            <div class="flex flex-col items-center py-1 px-2 text-orange-600">
+                <i class="fas fa-chart-pie text-lg mb-1"></i>
+                <span class="text-xs">首页</span>
+            </div>
+            <div class="flex flex-col items-center py-1 px-2 text-gray-400">
+                <i class="fas fa-bell text-lg mb-1"></i>
+                <span class="text-xs">消息</span>
+            </div>
+            <div class="flex flex-col items-center py-1 px-2 text-gray-400">
+                <i class="fas fa-folder-open text-lg mb-1"></i>
+                <span class="text-xs">档案</span>
+            </div>
+            <div class="flex flex-col items-center py-1 px-2 text-gray-400">
+                <i class="fas fa-users text-lg mb-1"></i>
+                <span class="text-xs">学员</span>
+            </div>
+        </div>
+        <div class="safe-area-bottom"></div>
+    </nav>
+</body>
+</html>

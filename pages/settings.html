@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/styles.css">
 </head>
+
 <body>
     <div class="mobile-container">
         <div class="status-bar">
@@ -25,15 +27,88 @@
                     <p class="text-gray-600">此页面将在后续任务中实现</p>
                 </div>
             </div>
-            <nav class="bottom-nav">
-                <div class="nav-items">
-                    <a href="#" class="nav-item"><i class="fas fa-home"></i><span>首页</span></a>
-                    <a href="#" class="nav-item"><i class="fas fa-user"></i><span>档案</span></a>
-                    <a href="#" class="nav-item"><i class="fas fa-chalkboard-teacher"></i><span>活动</span></a>
-                    <a href="#" class="nav-item"><i class="fas fa-clipboard-check"></i><span>考试</span></a>
-                    <a href="#" class="nav-item active"><i class="fas fa-cog"></i><span>我的</span></a>
+            <!-- 底部Tab导航 -->
+            <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+                <div class="flex justify-around py-2">
+                    <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                        onclick="window.location.href='../student-app/index.html'">
+                        <i class="fas fa-home text-lg mb-1"></i>
+                        <span class="text-xs">首页</span>
+                    </button>
+                    <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                        onclick="window.location.href='../student-app/messages.html'">
+                        <i class="fas fa-bell text-lg mb-1"></i>
+                        <span class="text-xs">消息</span>
+                    </button>
+                    <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                        onclick="window.location.href='../student-app/profile.html'">
+                        <i class="fas fa-user text-lg mb-1"></i>
+                        <span class="text-xs">我的</span>
+                    </button>
+                    <button class="flex flex-col items-center py-1 px-4 text-blue-600" onclick="showMoreMenu()">
+                        <i class="fas fa-th text-lg mb-1"></i>
+                        <span class="text-xs font-medium">更多</span>
+                    </button>
                 </div>
+                <div class="safe-area-bottom"></div>
             </nav>
+
+            <!-- 更多功能菜单 -->
+            <div id="moreMenu" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+                <div class="flex items-end justify-center min-h-screen">
+                    <div class="bg-white rounded-t-2xl w-full max-h-[60vh] overflow-hidden">
+                        <div class="flex items-center justify-between p-5 border-b border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900">更多功能</h3>
+                            <button onclick="hideMoreMenu()"
+                                class="w-8 h-8 flex items-center justify-center text-gray-500">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="p-5">
+                            <div class="grid grid-cols-3 gap-4">
+                                <button onclick="window.location.href='rotation.html'"
+                                    class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
+                                        <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-900">轮转安排</span>
+                                </button>
+                                <button onclick="window.location.href='activities.html'"
+                                    class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                                    <div
+                                        class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-2">
+                                        <i class="fas fa-chalkboard-teacher text-green-600 text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-900">教学活动</span>
+                                </button>
+                                <button onclick="window.location.href='exams.html'"
+                                    class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                                    <div
+                                        class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
+                                        <i class="fas fa-clipboard-check text-purple-600 text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-900">考核</span>
+                                </button>
+                                <button onclick="window.location.href='communication.html'"
+                                    class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                                    <div
+                                        class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-2">
+                                        <i class="fas fa-comments text-orange-600 text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium text-gray-900">交流记录</span>
+                                </button>
+                                <button onclick="window.location.href='settings.html'"
+                                    class="flex flex-col items-center p-4 rounded-lg bg-blue-50">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
+                                        <i class="fas fa-cog text-blue-600 text-xl"></i>
+                                    </div>
+                                    <span class="text-sm font-medium text-blue-600">设置</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <script>
@@ -44,6 +119,23 @@
         }
         updateTime();
         setInterval(updateTime, 60000);
+
+        // 更多菜单功能
+        function showMoreMenu() {
+            document.getElementById('moreMenu').classList.remove('hidden');
+        }
+
+        function hideMoreMenu() {
+            document.getElementById('moreMenu').classList.add('hidden');
+        }
+
+        // 点击更多菜单背景关闭
+        document.getElementById('moreMenu').addEventListener('click', function (e) {
+            if (e.target === this) {
+                hideMoreMenu();
+            }
+        });
     </script>
 </body>
+
 </html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>带教老师APP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #059669;
+            --primary-light: #10B981;
+        }
+        .safe-area-top { height: 44px; }
+        .safe-area-bottom { height: 34px; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="px-5 py-6">
+        <!-- 页面标题 -->
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                <i class="fas fa-chalkboard-teacher text-white text-2xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">带教老师APP</h1>
+            <p class="text-gray-600">高效的教学管理与学员指导工具</p>
+        </div>
+
+        <!-- 功能模块预览 -->
+        <div class="space-y-4 mb-8">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-home text-green-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">首页</h3>
+                        <p class="text-sm text-gray-500">教学统计与待处理任务</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-users text-blue-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">带教学员管理</h3>
+                        <p class="text-sm text-gray-500">学员信息与轮转管理</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-clipboard-check text-purple-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">考核</h3>
+                        <p class="text-sm text-gray-500">成绩录入与考核管理</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center mb-3">
+                    <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-robot text-indigo-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-gray-900">AI教学助手</h3>
+                        <p class="text-sm text-gray-500">智能教学辅导工具</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 开发状态提示 -->
+        <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
+            <i class="fas fa-info-circle text-green-600 mb-2"></i>
+            <p class="text-green-800 font-medium mb-1">原型开发中</p>
+            <p class="text-green-600 text-sm">完整功能界面正在开发中，敬请期待</p>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe">
+        <div class="flex justify-around py-2">
+            <div class="flex flex-col items-center py-1 px-2 text-green-600">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs">首页</span>
+            </div>
+            <div class="flex flex-col items-center py-1 px-2 text-gray-400">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-xs">档案</span>
+            </div>
+            <div class="flex flex-col items-center py-1 px-2 text-gray-400">
+                <i class="fas fa-users text-lg mb-1"></i>
+                <span class="text-xs">学员</span>
+            </div>
+            <div class="flex flex-col items-center py-1 px-2 text-gray-400">
+                <i class="fas fa-robot text-lg mb-1"></i>
+                <span class="text-xs">AI助手</span>
+            </div>
+        </div>
+        <div class="safe-area-bottom"></div>
+    </nav>
+</body>
+</html>

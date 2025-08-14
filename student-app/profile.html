@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学员APP - 我的</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        :root {
+            --primary-color: #2563EB;
+            --primary-light: #3B82F6;
+            --primary-dark: #1D4ED8;
+        }
+        
+        .safe-area-top { height: 44px; }
+        .safe-area-bottom { height: 34px; }
+        
+        .tab-button.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .achievement-item {
+            border-left: 3px solid var(--primary-color);
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+        }
+        
+        .status-pending { background: #FEF3C7; color: #92400E; }
+        .status-approved { background: #D1FAE5; color: #065F46; }
+        .status-rejected { background: #FEE2E2; color: #991B1B; }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans theme-student">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 头部导航 -->
+    <div class="bg-white border-b border-gray-200 px-5 py-4">
+        <div class="flex items-center justify-between">
+            <button onclick="history.back()" class="w-8 h-8 flex items-center justify-center">
+                <i class="fas fa-arrow-left text-gray-600"></i>
+            </button>
+            <h1 class="text-lg font-semibold text-gray-900">我的</h1>
+            <button id="editBtn" class="text-blue-600 text-sm font-medium">编辑</button>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="px-5 py-6 pb-24">
+        <!-- 个人信息卡片 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-xl">
+                    张明
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold text-gray-900">张小明</h3>
+                    <p class="text-sm text-gray-500">内科 · 规培学员</p>
+                    <p class="text-xs text-gray-400 mt-1">学号: 2023001</p>
+                </div>
+                <button class="text-blue-600 text-sm">
+                    <i class="fas fa-edit"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 快捷功能 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <h4 class="font-semibold text-gray-900 mb-4">快捷功能</h4>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="switchToArchiveTab()" class="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-folder text-blue-600"></i>
+                    </div>
+                    <div class="text-left">
+                        <div class="font-medium text-gray-900">档案管理</div>
+                        <div class="text-xs text-gray-500">完成度 85%</div>
+                    </div>
+                </button>
+                <button onclick="window.location.href='../pages/settings.html'" class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                    <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-cog text-gray-600"></i>
+                    </div>
+                    <div class="text-left">
+                        <div class="font-medium text-gray-900">设置</div>
+                        <div class="text-xs text-gray-500">个人设置</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 档案状态卡片 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6" id="archiveStatus">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">档案状态</h3>
+                <span class="status-badge status-pending">待审核</span>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">85%</div>
+                    <div class="text-sm text-gray-500">完成度</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600">12</div>
+                    <div class="text-sm text-gray-500">已提交项</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab切换 -->
+        <div class="flex bg-gray-100 rounded-lg p-1 mb-6">
+            <button class="tab-button flex-1 py-2 px-3 rounded-md text-sm font-medium active" data-tab="basic">基本信息</button>
+            <button class="tab-button flex-1 py-2 px-3 rounded-md text-sm font-medium text-gray-600" data-tab="achievements">教学成果</button>
+            <button class="tab-button flex-1 py-2 px-3 rounded-md text-sm font-medium text-gray-600" data-tab="exams">考试情况</button>
+        </div>
+
+        <!-- 基本信息Tab -->
+        <div id="basicTab" class="tab-content">
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-4">
+                <h4 class="font-semibold text-gray-900 mb-4">个人基本信息</h4>
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">姓名</label>
+                            <input type="text" value="张小明" class="w-full p-3 border border-gray-200 rounded-lg" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">性别</label>
+                            <input type="text" value="男" class="w-full p-3 border border-gray-200 rounded-lg" readonly>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-600 mb-1">身份证号</label>
+                        <input type="text" value="320***********1234" class="w-full p-3 border border-gray-200 rounded-lg" readonly>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">培训开始时间</label>
+                            <input type="date" value="2023-09-01" class="w-full p-3 border border-gray-200 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">培训结束时间</label>
+                            <input type="date" value="2026-08-31" class="w-full p-3 border border-gray-200 rounded-lg">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-600 mb-1">培训科室</label>
+                        <input type="text" value="内科" class="w-full p-3 border border-gray-200 rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                <h4 class="font-semibold text-gray-900 mb-4">教学活动量统计</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center p-3 bg-blue-50 rounded-lg">
+                        <div class="text-xl font-bold text-blue-600">24</div>
+                        <div class="text-sm text-gray-600">参与活动</div>
+                    </div>
+                    <div class="text-center p-3 bg-green-50 rounded-lg">
+                        <div class="text-xl font-bold text-green-600">18</div>
+                        <div class="text-sm text-gray-600">已评价</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 教学成果Tab -->
+        <div id="achievementsTab" class="tab-content hidden">
+            <div class="space-y-4">
+                <!-- 教学论文 -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold text-gray-900">教学论文</h4>
+                        <button class="text-blue-600 text-sm">
+                            <i class="fas fa-plus mr-1"></i>添加
+                        </button>
+                    </div>
+                    <div class="achievement-item pl-4 py-3 bg-gray-50 rounded-lg">
+                        <h5 class="font-medium text-gray-900">住院医师规范化培训教学方法研究</h5>
+                        <p class="text-sm text-gray-600 mt-1">中华医学教育杂志 · 2024年3月</p>
+                        <span class="status-badge status-approved mt-2 inline-block">已审核</span>
+                    </div>
+                </div>
+
+                <!-- 教学课题 -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold text-gray-900">教学课题</h4>
+                        <button class="text-blue-600 text-sm">
+                            <i class="fas fa-plus mr-1"></i>添加
+                        </button>
+                    </div>
+                    <div class="achievement-item pl-4 py-3 bg-gray-50 rounded-lg">
+                        <h5 class="font-medium text-gray-900">基于AI的医学教学辅助系统研究</h5>
+                        <p class="text-sm text-gray-600 mt-1">院级课题 · 2024年1月-2024年12月</p>
+                        <span class="status-badge status-pending mt-2 inline-block">审核中</span>
+                    </div>
+                </div>
+
+                <!-- 个人奖项 -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold text-gray-900">个人奖项</h4>
+                        <button class="text-blue-600 text-sm">
+                            <i class="fas fa-plus mr-1"></i>添加
+                        </button>
+                    </div>
+                    <div class="achievement-item pl-4 py-3 bg-gray-50 rounded-lg mb-3">
+                        <h5 class="font-medium text-gray-900">优秀住院医师</h5>
+                        <p class="text-sm text-gray-600 mt-1">医院 · 2024年度</p>
+                        <span class="status-badge status-approved mt-2 inline-block">已审核</span>
+                    </div>
+                    <div class="achievement-item pl-4 py-3 bg-gray-50 rounded-lg">
+                        <h5 class="font-medium text-gray-900">教学技能竞赛二等奖</h5>
+                        <p class="text-sm text-gray-600 mt-1">省医学会 · 2024年6月</p>
+                        <span class="status-badge status-approved mt-2 inline-block">已审核</span>
+                    </div>
+                </div>
+
+                <!-- 参会记录 -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h4 class="font-semibold text-gray-900">参会记录</h4>
+                        <button class="text-blue-600 text-sm">
+                            <i class="fas fa-plus mr-1"></i>添加
+                        </button>
+                    </div>
+                    <div class="achievement-item pl-4 py-3 bg-gray-50 rounded-lg">
+                        <h5 class="font-medium text-gray-900">全国住院医师规范化培训学术会议</h5>
+                        <p class="text-sm text-gray-600 mt-1">北京 · 2024年4月15-17日</p>
+                        <span class="status-badge status-approved mt-2 inline-block">已审核</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 考试情况Tab -->
+        <div id="examsTab" class="tab-content hidden">
+            <div class="space-y-4">
+                <!-- 执业医师考试 -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <h4 class="font-semibold text-gray-900 mb-4">执业医师考试情况</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div>
+                                <div class="font-medium text-gray-900">执业医师资格考试</div>
+                                <div class="text-sm text-gray-600">2023年度</div>
+                            </div>
+                            <span class="status-badge status-approved">已通过</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <div class="font-medium text-gray-900">执业医师注册</div>
+                                <div class="text-sm text-gray-600">证书编号: 110***********</div>
+                            </div>
+                            <span class="status-badge status-approved">已完成</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 结业考试 -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <h4 class="font-semibold text-gray-900 mb-4">结业考试情况</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                            <div>
+                                <div class="font-medium text-gray-900">规培结业理论考试</div>
+                                <div class="text-sm text-gray-600">预计2026年6月</div>
+                            </div>
+                            <span class="status-badge status-pending">未开始</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                            <div>
+                                <div class="font-medium text-gray-900">规培结业技能考试</div>
+                                <div class="text-sm text-gray-600">预计2026年7月</div>
+                            </div>
+                            <span class="status-badge status-pending">未开始</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 成绩统计 -->
+                <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                    <h4 class="font-semibold text-gray-900 mb-4">成绩统计</h4>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center p-3 bg-blue-50 rounded-lg">
+                            <div class="text-xl font-bold text-blue-600">85.6</div>
+                            <div class="text-sm text-gray-600">日常考核</div>
+                        </div>
+                        <div class="text-center p-3 bg-green-50 rounded-lg">
+                            <div class="text-xl font-bold text-green-600">88.2</div>
+                            <div class="text-sm text-gray-600">出科考核</div>
+                        </div>
+                        <div class="text-center p-3 bg-purple-50 rounded-lg">
+                            <div class="text-xl font-bold text-purple-600">86.9</div>
+                            <div class="text-sm text-gray-600">综合成绩</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="fixed bottom-20 left-5 right-5">
+            <div class="flex space-x-3">
+                <button id="saveBtn" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-medium">
+                    <i class="fas fa-save mr-2"></i>保存草稿
+                </button>
+                <button id="submitBtn" class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-medium">
+                    <i class="fas fa-paper-plane mr-2"></i>提交审核
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe">
+        <div class="flex justify-around py-2">
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='index.html'">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs">首页</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='messages.html'">
+                <i class="fas fa-bell text-lg mb-1"></i>
+                <span class="text-xs">消息</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-blue-600">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-xs font-medium">我的</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="showMoreMenu()">
+                <i class="fas fa-th text-lg mb-1"></i>
+                <span class="text-xs">更多</span>
+            </button>
+        </div>
+        <div class="safe-area-bottom"></div>
+    </nav>
+
+    <!-- 更多功能菜单 -->
+    <div id="moreMenu" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+        <div class="flex items-end justify-center min-h-screen">
+            <div class="bg-white rounded-t-2xl w-full max-h-[60vh] overflow-hidden">
+                <div class="flex items-center justify-between p-5 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">更多功能</h3>
+                    <button onclick="hideMoreMenu()" class="w-8 h-8 flex items-center justify-center text-gray-500">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="p-5">
+                    <div class="grid grid-cols-3 gap-4">
+                        <button onclick="window.location.href='../pages/rotation.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">轮转安排</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/activities.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-chalkboard-teacher text-green-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">教学活动</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/exams.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-clipboard-check text-purple-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">考核</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/communication.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-comments text-orange-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">交流记录</span>
+                        </button>
+                        <button onclick="window.location.href='../pages/settings.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                            <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-2">
+                                <i class="fas fa-cog text-gray-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-900">设置</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 更新按钮状态
+                    tabButtons.forEach(btn => {
+                        btn.classList.remove('active');
+                        btn.classList.add('text-gray-600');
+                    });
+                    this.classList.add('active');
+                    this.classList.remove('text-gray-600');
+                    
+                    // 更新内容显示
+                    tabContents.forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    document.getElementById(tabId + 'Tab').classList.remove('hidden');
+                });
+            });
+
+            // 编辑功能
+            const editBtn = document.getElementById('editBtn');
+            const inputs = document.querySelectorAll('input');
+            let isEditing = false;
+
+            editBtn.addEventListener('click', function() {
+                isEditing = !isEditing;
+                if (isEditing) {
+                    this.textContent = '完成';
+                    inputs.forEach(input => {
+                        if (!input.readOnly) return;
+                        input.readOnly = false;
+                        input.classList.remove('bg-gray-50');
+                        input.classList.add('bg-white');
+                    });
+                } else {
+                    this.textContent = '编辑';
+                    inputs.forEach(input => {
+                        input.readOnly = true;
+                        input.classList.add('bg-gray-50');
+                        input.classList.remove('bg-white');
+                    });
+                }
+            });
+
+            // 保存和提交功能
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                // 模拟保存
+                this.innerHTML = '<i class="fas fa-check mr-2"></i>已保存';
+                this.classList.add('bg-green-200', 'text-green-700');
+                setTimeout(() => {
+                    this.innerHTML = '<i class="fas fa-save mr-2"></i>保存草稿';
+                    this.classList.remove('bg-green-200', 'text-green-700');
+                }, 2000);
+            });
+
+            document.getElementById('submitBtn').addEventListener('click', function() {
+                if (confirm('确定要提交档案进行审核吗？提交后将无法修改。')) {
+                    // 模拟提交
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>提交中...';
+                    this.disabled = true;
+                    setTimeout(() => {
+                        this.innerHTML = '<i class="fas fa-check mr-2"></i>已提交';
+                        this.classList.add('bg-green-600');
+                    }, 2000);
+                }
+            });
+            
+            // 更多菜单功能
+            window.showMoreMenu = function() {
+                document.getElementById('moreMenu').classList.remove('hidden');
+            };
+            
+            window.hideMoreMenu = function() {
+                document.getElementById('moreMenu').classList.add('hidden');
+            };
+            
+            // 切换到档案管理Tab
+            window.switchToArchiveTab = function() {
+                // 滚动到档案状态区域
+                document.getElementById('archiveStatus').scrollIntoView({ behavior: 'smooth' });
+            };
+            
+            // 点击更多菜单背景关闭
+            document.getElementById('moreMenu').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideMoreMenu();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,54 +1,103 @@
-// 主要交互脚本
+// 四APP原型展示主要交互脚本
 document.addEventListener('DOMContentLoaded', function() {
-    // 获取所有界面按钮和iframe
-    const interfaceButtons = document.querySelectorAll('.interface-btn');
+    // APP配置信息
+    const appConfigs = {
+        student: {
+            name: '学员APP',
+            desc: '专为住院医师设计的学习管理平台',
+            url: 'student-app/index.html',
+            color: '#2563EB'
+        },
+        teacher: {
+            name: '带教老师APP', 
+            desc: '高效的教学管理与学员指导工具',
+            url: 'teacher-app/index.html',
+            color: '#059669'
+        },
+        mentor: {
+            name: '导师APP',
+            desc: '全面的学员指导与培训监督平台', 
+            url: 'mentor-app/index.html',
+            color: '#7C3AED'
+        },
+        admin: {
+            name: '科室管理员APP',
+            desc: '科室培训工作的全面管理系统',
+            url: 'admin-app/index.html', 
+            color: '#EA580C'
+        }
+    };
+
+    // APP卡片点击事件处理
+    const appCards = document.querySelectorAll('.app-card');
+    const deviceShowcase = document.getElementById('deviceShowcase');
     const prototypeFrame = document.getElementById('prototype-frame');
-    
-    // 界面切换功能
-    interfaceButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            // 移除所有按钮的激活状态
-            interfaceButtons.forEach(btn => btn.classList.remove('active'));
-            
-            // 激活当前按钮
-            this.classList.add('active');
-            
-            // 切换iframe内容
-            const targetPage = this.getAttribute('data-page');
-            if (targetPage && prototypeFrame) {
-                prototypeFrame.src = targetPage;
-            }
+    const currentAppName = document.getElementById('current-app-name');
+    const currentAppDesc = document.getElementById('current-app-desc');
+
+    if (appCards.length > 0) {
+        appCards.forEach(card => {
+            card.addEventListener('click', function() {
+                const appType = this.getAttribute('data-app');
+                const config = appConfigs[appType];
+                
+                if (config && deviceShowcase && prototypeFrame) {
+                    // 更新设备信息
+                    if (currentAppName) currentAppName.textContent = config.name;
+                    if (currentAppDesc) currentAppDesc.textContent = config.desc;
+                    
+                    // 加载APP页面
+                    prototypeFrame.src = config.url;
+                    
+                    // 显示设备预览
+                    deviceShowcase.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                    
+                    // 更新活跃状态
+                    appCards.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
         });
-    });
-    
-    // 添加键盘导航支持
+    }
+
+    // 键盘快捷键支持
     document.addEventListener('keydown', function(e) {
-        if (e.key >= '1' && e.key <= '8') {
+        if (e.key === 'Escape') {
+            closeDevicePreview();
+        } else if (e.key >= '1' && e.key <= '4') {
             const index = parseInt(e.key) - 1;
-            if (interfaceButtons[index]) {
-                interfaceButtons[index].click();
+            if (appCards[index]) {
+                appCards[index].click();
             }
         }
     });
 
-    // 监听来自iframe的消息
-    window.addEventListener('message', function(event) {
-        if (event.data.action === 'navigate') {
-            const targetPage = event.data.page;
-            if (prototypeFrame) {
-                prototypeFrame.src = targetPage;
-                
-                // 更新对应的按钮状态
-                interfaceButtons.forEach(btn => {
-                    btn.classList.remove('active');
-                    if (btn.getAttribute('data-page') === targetPage) {
-                        btn.classList.add('active');
-                    }
-                });
+    // 点击背景关闭预览
+    if (deviceShowcase) {
+        deviceShowcase.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDevicePreview();
             }
-        }
-    });
+        });
+    }
 });
+
+// 关闭设备预览
+function closeDevicePreview() {
+    const deviceShowcase = document.getElementById('deviceShowcase');
+    const appCards = document.querySelectorAll('.app-card');
+    
+    if (deviceShowcase) {
+        deviceShowcase.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+    
+    // 清除活跃状态
+    if (appCards.length > 0) {
+        appCards.forEach(card => card.classList.remove('active'));
+    }
+}
 
 // 设备框架交互效果
 function addDeviceInteractions() {
