@@ -1,0 +1,94 @@
+@startuml
+' --- 样式配置 ---
+left to right direction
+skinparam actorStyle stick
+skinparam defaultFontName "SimHei" ' 设置支持中文的字体
+skinparam usecase {
+    BackgroundColor #EAF0FE
+    BorderColor #5070B0
+    ArrowColor #333333
+    FontColor #000000
+}
+' 为AI助手定义一个特殊的样式
+skinparam usecase<<AI>> {
+    BorderColor #D9534F
+    BackgroundColor #FDF2F2
+    FontColor #A94442
+}
+skinparam arrow {
+    Color #333333
+    Thickness 1.5
+}
+
+' --- 中心角色定义 ---
+actor "带教老师" as Teacher
+actor "导师" as Mentor
+
+' 两位老师之间的关系
+Teacher <--> Mentor
+
+' --- 带教老师 Use Cases (Left Side) ---
+package "带教老师职责" {
+    usecase "档案管理" as UC_T_File
+    usecase "带教学员管理" as UC_T_Manage
+    usecase "考核" as UC_T_Assess
+    usecase "教学活动管理" as UC_T_Activity
+    usecase "AI教学助手" as UC_T_AI <<AI>>
+
+    ' 角色与主用例关联
+    Teacher -- UC_T_File
+    Teacher -- UC_T_Manage
+    Teacher -- UC_T_Assess
+    Teacher -- UC_T_Activity
+    Teacher -- UC_T_AI
+
+    ' 各主用例下的具体功能
+    UC_T_File --> (查看个人档案)
+    UC_T_File --> (保存个人档案)
+    UC_T_File --> (提交个人档案)
+
+    UC_T_Manage --> (查看带教学员\n以及学员轮转\n时间)
+
+    UC_T_Assess --> (给当前带教学\n员录入日常考\n核成绩)
+    UC_T_Assess --> (录入出科考核\n成绩)
+    UC_T_Assess --> (查看录入的成\n绩记录)
+    UC_T_Assess --> (修改考核成绩)
+
+    UC_T_Activity --> (查看教学任务)
+    UC_T_Activity --> (保存教学活动\n信息)
+    UC_T_Activity --> (推送教学活动)
+    
+    UC_T_AI --> (小讲课)
+    UC_T_AI --> (教学查房)
+    UC_T_AI --> (病例讨论)
+}
+
+
+' --- 导师 Use Cases (Right Side) ---
+package "导师职责" {
+    usecase "交流记录" as UC_M_Comm
+    usecase "轮转安排" as UC_M_Rotation
+    usecase "指导学员管理" as UC_M_Manage
+    usecase "消息中心" as UC_M_Msg
+
+    ' 角色与主用例关联
+    Mentor -- UC_M_Comm
+    Mentor -- UC_M_Rotation
+    Mentor -- UC_M_Manage
+    Mentor -- UC_M_Msg
+
+    ' 各主用例下的具体功能
+    UC_M_Comm --> (查看所管理学\n员的交流记录)
+    UC_M_Comm --> (审核交流记录)
+    
+    UC_M_Rotation --> (查看所管理学\n员的轮转安排)
+
+    UC_M_Manage --> (查看所管理学\n员的档案)
+    
+    UC_M_Msg --> (审核交流记录\n通知)
+    UC_M_Msg --> (所管理学员的\n轮转安排通知)
+    UC_M_Msg --> (所管理的学员\n的考核结果通\n知（成绩和排\n名）)
+    UC_M_Msg --> (教学计划通知)
+}
+
+@enduml

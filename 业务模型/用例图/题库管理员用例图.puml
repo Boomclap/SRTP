@@ -1,0 +1,45 @@
+@startuml
+
+' --- 角色定义 ---
+actor "题库管理员" as Admin
+
+' --- 主功能模块 ---
+package "功能模块" {
+    usecase "题库管理" as UC_Bank
+    usecase "考试管理" as UC_Exam
+}
+
+' --- 角色与主模块关联 ---
+Admin -- UC_Bank
+Admin -- UC_Exam
+
+' --- 题库管理模块分解 ---
+usecase "题库导航(多\n层)" as UC_BankNav
+UC_Bank --> UC_BankNav 
+UC_BankNav --> (移动层级)
+UC_BankNav --> (增删改)
+
+UC_Bank ..> (增删改题目) 
+UC_Bank ..> (查看题库)
+UC_Bank ..> (导入题库)
+
+
+' --- 考试管理模块分解 ---
+usecase "成绩管理" as UC_Score
+UC_Exam ..> (智能组卷) 
+UC_Exam ..> (审核推送试卷)
+UC_Exam ..> (管理组织)
+UC_Exam ..> (查看试卷)
+UC_Exam ..> (设置考务)
+UC_Exam ..> (复制试卷)
+UC_Exam ..> (修改试卷)
+UC_Exam ..> UC_Score
+
+
+' --- 成绩管理模块分解 ---
+UC_Score ..> (导出成绩) 
+UC_Score ..> (查看成绩)
+UC_Score ..> (查看排名)
+UC_Score ..> (各类型题的正\n确率统计)
+
+@enduml

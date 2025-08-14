@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>住院医师规范化培训智能管理APP - 高保真原型</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+
+<body class="bg-gray-100 font-sans">
+    <!-- iPhone 15 Pro Device Frame -->
+    <div class="device-container">
+        <div class="device-frame">
+            <div class="device-screen">
+                <iframe id="prototype-frame" src="pages/login.html" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interface Navigation -->
+    <div class="interface-controls">
+        <h1 class="text-2xl font-bold text-gray-800 mb-6">住院医师规范化培训智能管理APP原型</h1>
+        <div class="interface-grid">
+            <button class="interface-btn active" data-page="pages/login.html">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>登录界面</span>
+            </button>
+            <button class="interface-btn" data-page="pages/home.html">
+                <i class="fas fa-home"></i>
+                <span>首页</span>
+            </button>
+            <button class="interface-btn" data-page="pages/profile.html">
+                <i class="fas fa-user"></i>
+                <span>个人档案</span>
+            </button>
+            <button class="interface-btn" data-page="pages/rotation.html">
+                <i class="fas fa-calendar-alt"></i>
+                <span>轮转计划</span>
+            </button>
+            <button class="interface-btn" data-page="pages/activities.html">
+                <i class="fas fa-chalkboard-teacher"></i>
+                <span>教学活动</span>
+            </button>
+            <button class="interface-btn" data-page="pages/exams.html">
+                <i class="fas fa-clipboard-check"></i>
+                <span>考试中心</span>
+            </button>
+            <button class="interface-btn" data-page="pages/communication.html">
+                <i class="fas fa-comments"></i>
+                <span>交流记录</span>
+            </button>
+            <button class="interface-btn" data-page="pages/settings.html">
+                <i class="fas fa-cog"></i>
+                <span>设置</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+</body>
+
+</html>

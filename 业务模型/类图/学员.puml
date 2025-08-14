@@ -1,0 +1,174 @@
+@startuml
+' --- 样式配置 ---
+skinparam class {
+    BackgroundColor #F8F8F8
+    ArrowColor #5070B0
+    BorderColor #5070B0
+    FontName "SimHei" ' 设置中文字体
+}
+skinparam enum {
+    BackgroundColor #FEF2E4
+    BorderColor #D35400
+    FontName "SimHei"
+}
+skinparam note {
+    BackgroundColor #FFFBC5
+    BorderColor #D0C000
+    FontName "SimHei"
+}
+hide empty members
+
+' --- 主类 ---
+class 学员档案 {
+}
+
+' --- 组成类 ---
+class 基本信息 {
+    + 性别, 籍贯, 单位, 出生年月
+    + 毕业院校, 学历, 学位, 联系方式
+    + 工号: string
+    + 培训开始时间: date
+    + 培训结束时间: date
+    + 是否是优秀学员: boolean
+    + 所属科室: string
+    .. note right ..
+      3年不会变
+    .. end note ..
+    + 任职情况: string
+    .. note right ..
+      自由填写
+    .. end note ..
+}
+class 教学论文 {
+    + 论文题目: string
+    + 发表刊物: string
+    + 发表时间: date
+    + 是否第一作者: boolean
+    + 是否通讯作者: boolean
+    + 影响因子: float
+}
+class 教学课题 {
+    + 课题名称: string
+    + 课题类型: string
+    + 课题时间: date
+    + 负责人: string
+    + 参与排名: string
+}
+class 个人奖项 {
+    + 奖项名称: string
+    + 发放单位: string
+    + 时间: date
+}
+class 参会记录 {
+    + 时间: date
+    + 会议名称: string
+    + 举办单位: string
+    + 是否发言: boolean
+}
+class 教学活动量 {
+    + 各个住培年级的活动数: Map
+    + 具体的教学活动: List
+}
+class 执业医师通过情况 {
+    + 状态: ExamOverallStatus
+    .. 若通过 ..
+    + 通过时间: ResidencyYear
+    + 理论知识成绩: float
+    .. 若未通过 ..
+    + 技能操作状态: ExamComponentStatus
+    + 理论知识状态: ExamComponentStatus
+    + 总共考试次数: int
+    + 入培后考试次数: int
+}
+class 结业考试通过情况 {
+    + 总体是否通过: boolean
+    .. 若通过 ..
+    + 通过描述: string '如: 首考通过 / 结业后...'
+    + 通过分数: float
+    .. 若未通过 ..
+    + 技能操作通过时间: ResidencyYear
+    + 技能操作考试次数: int
+    + 理论知识考试次数: int
+}
+
+' --- 枚举类型 (选项) ---
+enum 学员类别 {
+    社会人
+    单位人
+    专业型研究生
+}
+enum 婚育情况 {
+    已婚未育
+    已婚已育
+    未婚
+}
+enum 居住情况 {
+    集体宿舍
+    独居
+    家庭
+}
+enum 学历提升 {
+    在职研究生
+}
+enum 住培年级 {
+    入培前
+    规1
+    规2
+    规3
+    结业后
+}
+enum 期刊级别 {
+    SCI
+    一级
+    二级
+    其他
+}
+enum 项目级别 {
+    国家级
+    省级
+    市级
+    校级
+    院级
+}
+enum ExamOverallStatus as "考试总体状态" {
+    通过
+    未通过
+}
+enum ExamComponentStatus as "考试单项状态" {
+    通过
+    未通过
+}
+
+
+' --- 关系定义 ---
+学员档案 *-- "1" 基本信息
+学员档案 "1" *-- "0..*" 教学论文
+学员档案 "1" *-- "0..*" 教学课题
+学员档案 "1" *-- "0..*" 个人奖项
+学员档案 "1" *-- "0..*" 参会记录
+学员档案 *-- "1" 教学活动量
+学员档案 *-- "1" 执业医师通过情况
+学员档案 *-- "1" 结业考试通过情况
+
+基本信息 -- 学员类别
+基本信息 -- 婚育情况
+基本信息 -- 居住情况
+基本信息 -- 学历提升
+基本信息 "1" -- "0..1" 住培年级 : "优秀学员\n获得年级"
+
+教学论文 "1" -- "1" 住培年级 : "发表对应住培年级"
+教学论文 -- 期刊级别
+
+教学课题 "1" -- "1" 项目级别 : "级别"
+教学课题 "1" -- "1" 住培年级 : "发表对应住培年级"
+
+个人奖项 "1" -- "1" 项目级别 : "级别"
+个人奖项 "1" -- "1" 住培年级 : "获得对应住培年级"
+
+参会记录 "1" -- "1" 项目级别 : "级别"
+参会记录 "1" -- "1" 住培年级 : "参加对应住培年级"
+
+执业医师通过情况 -- ExamOverallStatus
+执业医师通过情况 -- ExamComponentStatus
+
+@enduml

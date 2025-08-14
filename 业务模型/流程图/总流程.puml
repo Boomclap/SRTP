@@ -1,0 +1,125 @@
+@startuml
+!theme plain
+title 住院医师规范化培训管理系统 - 核心业务流程图
+
+skinparam activity {
+  BackgroundColor #E8F4FD
+  BorderColor #1E88E5
+  FontSize 12
+}
+
+skinparam note {
+  BackgroundColor #FFF3E0
+  BorderColor #FF9800
+}
+
+' == 阶段一: 系统准备与用户建档 ==
+start
+
+:系统初始化与用户建档;
+note right #FFEB3B
+  **初始化内容：**
+  • 学员/师资注册
+  • 档案信息填写
+  • 管理员审核
+  **负责人：** 科室管理员
+end note
+
+:制定与分配轮转总计划;
+note right
+  分配给：导师、带教老师、学员
+  **负责人：** 科室管理员
+end note
+
+' == 阶段二: 培训执行阶段 ==
+:开始培训执行阶段;
+note right #FFE0B2
+  **三大核心活动可并行进行**
+  无固定先后顺序，根据实际需要灵活安排
+end note
+
+' 教学活动流程
+partition "**教学活动管理**" #E8F5E8 {
+  :指派具体教学活动;
+  note right
+    **负责人：** 科室管理员
+  end note
+  
+  :执行教学活动;
+  note right
+    备课、授课、签到
+    **负责人：** 带教老师
+  end note
+  
+  :参与活动并评价;
+  note right
+    **负责人：** 学员
+  end note
+  
+  :提交活动资料;
+  note right
+    **负责人：** 带教老师
+  end note
+  
+  :审核教学活动资料;
+  note right #C8E6C9
+    **特点：** 可随时安排，不受其他活动影响
+    **负责人：** 科室管理员
+  end note
+}
+
+' 考试考核流程
+partition "**考试考核管理**" #FFF3E0 {
+  :管理题库与组卷;
+  note right
+    **负责人：** 题库管理员
+  end note
+  
+  :组织并推送考试考核;
+  note right
+    **负责人：** 科室管理员
+  end note
+  
+  :参加考试考核;
+  note right
+    **负责人：** 学员
+  end note
+  
+  :审核考试结果;
+  note right #FFE0B2
+    **特点：** 包括阶段性测试、专项考核等
+    可随时组织
+    **负责人：** 科室管理员
+  end note
+}
+
+' 持续跟进流程
+partition "**持续跟进指导**" #F3E5F5 {
+  :持续跟进与指导学员;
+  note right #E1BEE7
+    **指导内容：**
+    • 查看档案、成绩
+    • 轮转情况跟踪
+    • 交流指导
+    **特点：** 贯穿全程，随时进行
+    **负责人：** 导师
+  end note
+}
+
+' == 阶段三: 培训结束与归档 ==
+:进行结业资格审核;
+note right
+  **负责人：** 科室管理员
+end note
+
+if (是否通过结业?) then (通过)
+  #90CAF9:更新学员状态为"结业"
+  并进行资料归档;
+else (未通过)
+  #FFCDD2:更新状态为
+  "培训完成未结业";
+endif
+
+stop
+
+@enduml

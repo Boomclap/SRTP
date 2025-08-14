@@ -1,0 +1,94 @@
+@startuml
+' ====== 教学活动时序图 ======
+title 教学活动时序图
+autonumber "<b>[00]"
+
+actor "科室管理员" as Admin
+actor "带教老师" as Mentor
+actor "学员" as Student
+participant "AI教学助手" as AIAssistant
+participant "系统" as System
+
+== 1. 月度教学计划制定与指派 ==
+
+Admin -> Admin: 制定月度教学计划
+note right: 基于年度计划宏观指导\n实际执行以月度为单位
+Admin -> Mentor: 指派月度教学任务
+activate Mentor
+Mentor -> Mentor: 查看月度教学任务详情
+
+== 2. 教案准备（可选AI辅助） ==
+
+Mentor -> AIAssistant: (可选) 请求AI生成教案建议
+activate AIAssistant
+AIAssistant --> Mentor: 返回教案建议和模板
+deactivate AIAssistant
+Mentor -> Mentor: 准备教学资料
+
+== 3. 教学活动通知 ==
+
+Mentor -> Student: 通知教学活动
+note right: 通知内容包含:\n  教学类型、日期、主题、地点
+Student -> Mentor: 确认收到通知
+
+== 4. 活动取消或修改 ==
+
+opt 活动取消
+  Mentor -> Mentor: 决定取消教学活动
+  Mentor -> Student: 发送取消通知
+  note right: 通知包含取消原因和时间
+end
+
+opt 活动修改
+  Mentor -> Mentor: 决定修改教学活动
+  Mentor -> Student: 发送修改通知
+  note right: 通知包含修改后的内容
+end
+
+== 5. 活动执行 ==
+
+activate Student
+' 活动时间临近
+Mentor -> Student: 在活动现场发起签到
+Student -> Mentor: 完成签到确认
+Mentor -> Student: 开始教学活动
+deactivate Student
+
+== 6. 活动后系统自动通知与评价 ==
+
+' 活动结束后系统自动处理
+note over System: 活动结束后1小时自动触发
+System -> Student: 自动推送教学评价和反思通知
+activate Student
+System -> Mentor: 自动推送提交教学活动资料通知
+Student -> System: 提交教学活动评价和反思
+deactivate Student
+
+' 系统推送学员评价和反思给带教老师
+System -> Mentor: 推送学员的评价和反思
+activate Mentor
+Mentor -> Mentor: 查看学员评价和反思
+Mentor -> System: (可选) 回复学员评价和反思
+Mentor -> Admin: 提交教学活动资料
+deactivate Mentor
+
+== 7. 管理人员审核与归档 ==
+
+activate Admin
+Admin -> Admin: 审核教学活动资料
+
+alt 审核通过
+    Admin -> Admin: 归档教学活动记录
+    Admin -> Mentor: 通知审核通过
+else 审核不通过
+    Admin -> Mentor: 通知审核不通过并说明原因
+    activate Mentor
+    Mentor -> Mentor: 根据反馈修改资料
+    Mentor -> Admin: 重新提交修改后的资料
+    deactivate Mentor
+    Admin -> Admin: 重新审核资料
+    note right: 循环直到审核通过
+end
+
+deactivate Admin
+@enduml

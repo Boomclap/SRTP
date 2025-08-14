@@ -1,0 +1,128 @@
+@startuml
+title 考试业务全流程时序图 - 双系统架构
+
+actor "题库管理员" as QBAdmin
+box "题库系统(独立)" #LightBlue
+    participant "题库管理" as QBManage
+    participant "智能组卷" as QBBuilder
+    participant "考试规则设置" as ExamRules
+    participant "自动批改" as AutoGrade
+end box
+
+actor "科室管理员" as DeptAdmin
+actor "导师/带教老师" as Mentor
+box "规培系统" #LightGreen
+    participant "考试接收" as ExamReceive
+    participant "考务管理" as ExamManage
+    participant "学员考试端" as ExamClient
+    participant "成绩管理" as GradeManage
+    participant "日常考核" as DailyAssess
+end box
+actor "学员" as Trainee
+
+' ======================= 阶段一: 题库系统 - 试卷创建与推送 =======================
+group 题库系统 - 试卷创建与推送
+    QBAdmin -> QBManage: 维护题库
+    activate QBManage
+    QBManage --> QBAdmin: 题库更新完成
+    deactivate QBManage
+
+    QBAdmin -> QBBuilder: 智能组卷
+    activate QBBuilder
+    QBBuilder -> QBBuilder: 根据规则自动组卷
+    QBBuilder --> QBAdmin: 生成试卷预览
+    deactivate QBBuilder
+    
+    QBAdmin -> ExamRules: 设置考试规则
+    activate ExamRules
+    note right: 考试时间、是否可见成绩/试卷、\n权限设置等
+    ExamRules --> QBAdmin: 规则设置完成
+    deactivate ExamRules
+    
+    QBAdmin -> ExamReceive: **推送试卷到指定科室**
+    note right: 关键集成点：试卷内容+考试规则
+    activate ExamReceive
+    ExamReceive --> QBAdmin: 推送成功确认
+    deactivate ExamReceive
+end
+
+' ======================= 阶段二: 规培系统 - 考试组织与执行 =======================
+group 规培系统 - 考试组织与执行
+    ExamReceive -> DeptAdmin: 发送考试通知
+    activate DeptAdmin
+    
+    DeptAdmin -> ExamManage: 设置参考人员
+    activate ExamManage
+    note right: 为本科室学员设置考试权限
+    ExamManage --> DeptAdmin: 参考人员设置完成
+    
+    ExamManage -> Trainee: 发送考试通知
+    note right: 通知指定时间参加考试
+    
+    opt 考试时间到达
+        Trainee -> ExamClient: 登录参加考试
+        activate ExamClient
+        ExamClient --> Trainee: 显示考试界面和题目
+        
+        Trainee -> ExamClient: 提交答卷
+        ExamClient -> AutoGrade: 发送答卷到题库系统
+        activate AutoGrade
+        AutoGrade -> AutoGrade: 自动批改生成成绩
+        AutoGrade -> GradeManage: 返回成绩到规培系统
+        activate GradeManage
+        GradeManage -> GradeManage: 与学员档案关联
+        deactivate AutoGrade
+        
+        ExamClient --> Trainee: 考试提交成功
+        deactivate ExamClient
+    end
+    deactivate ExamManage
+    deactivate DeptAdmin
+end
+
+' ======================= 阶段三: 成绩查看与权限控制 =======================
+group 成绩查看与权限控制
+    alt 学员查询 (权限受限)
+        Trainee -> GradeManage: 查询个人成绩
+        activate GradeManage
+        note right: 只能看到成绩和排名\n不能查看试卷详情和答案\n(由题库管理员权限设置决定)
+        GradeManage --> Trainee: 返回个人成绩和排名
+        deactivate GradeManage
+    end
+
+    alt 科室管理员/导师查询 (管理范围内)
+        DeptAdmin -> GradeManage: 查询管理范围内学员成绩
+        activate GradeManage
+        note right: 能看到成绩和排名\n但不能查看试卷内容
+        GradeManage --> DeptAdmin: 返回学员成绩和排名报告
+        deactivate GradeManage
+        
+        Mentor -> GradeManage: 查询名下学员成绩
+        activate GradeManage
+        GradeManage --> Mentor: 返回名下学员成绩报告
+        deactivate GradeManage
+    end
+end
+
+' ======================= 阶段四: 日常/出科考核管理 =======================
+group 日常/出科考核管理
+    Mentor -> DailyAssess: 录入学员日常考核成绩
+    activate DailyAssess
+    note right: 支持查看历史考核成绩\n即使学员已轮转至其他科室
+    DailyAssess -> DailyAssess: 关联学员档案和轮转记录
+    DailyAssess --> Mentor: 录入成功
+    
+    opt 查看历史带教成绩
+        Mentor -> DailyAssess: 查询曾带教学员的历史成绩
+        DailyAssess --> Mentor: 返回历史带教成绩记录
+        note right: 支持补录和查看\n曾带教期间的成绩
+    end
+    deactivate DailyAssess
+end
+
+' ======================= 系统间数据同步 =======================
+group 系统间数据同步
+    note over QBAdmin, GradeManage: 题库系统与规培系统保持数据同步\n确保成绩准确性和一致性
+end
+
+@enduml

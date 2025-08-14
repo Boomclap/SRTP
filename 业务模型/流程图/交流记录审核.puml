@@ -1,0 +1,44 @@
+@startuml
+title 交流记录审核流程
+
+
+' 定义参与者
+participant "学员" as Student
+participant "系统" as System
+participant "导师" as Tutor
+participant "数据库" as Database
+
+' 1. 学员上传记录
+Student -> System: 上传谈话照片和记录文本
+activate System
+
+' 2. 系统处理并存储
+System -> Database: 创建新记录, 状态为"待审核"
+activate Database
+Database --> System: 记录创建成功
+deactivate Database
+
+' 3. 系统通知导师
+System ->> Tutor: 发送新审核任务通知
+deactivate System
+
+' ...一段时间后...
+
+' 4. 导师查看和审核
+Tutor -> System: 点击通知, 查看谈话记录详情
+activate System
+System --> Tutor: 显示记录内容
+
+Tutor -> System: 输入评语, 选择"通过"或"不通过"
+
+' 5. 系统更新审核结果
+System -> Database: 更新记录状态和评语
+activate Database
+Database --> System: 更新成功
+deactivate Database
+
+' 6. 系统通知学员
+System ->> Student: 发送审核结果通知
+deactivate System
+
+@enduml

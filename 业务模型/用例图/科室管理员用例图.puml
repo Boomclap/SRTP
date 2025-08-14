@@ -1,0 +1,104 @@
+@startuml
+
+
+' --- 角色定义 ---
+actor "科室管理员" as Admin
+actor "时间" as Time
+
+' --- 中心用例 ---
+usecase "消息中心" as UC_Msg
+Admin -- UC_Msg
+
+' --- 消息中心接收的各类通知 ---
+' **【修正部分】**
+' 预先定义所有通知类用例，特别是之前引起问题的用例
+usecase "审核学生档案\n通知" as UC_Notify_StudentFile
+usecase "审核教师档案\n通知" as UC_Notify_TeacherFile
+usecase "来自题库的考\n试消息" as UC_Notify_ExamMsg
+usecase "考试结束通知" as UC_Notify_ExamEnd
+usecase "审核教学活动\n资料通知" as UC_Notify_ActivityFile
+
+' 将所有通知连接到消息中心
+UC_Notify_StudentFile --> UC_Msg
+UC_Notify_TeacherFile --> UC_Msg
+UC_Notify_ExamMsg --> UC_Msg
+UC_Notify_ExamEnd --> UC_Msg
+UC_Notify_ActivityFile --> UC_Msg
+
+' 使用Note进行分组
+note "档案" as N_File
+UC_Notify_StudentFile .up.> N_File
+UC_Notify_TeacherFile .up.> N_File
+
+note "考试" as N_Exam
+UC_Notify_ExamMsg .up.> N_Exam
+UC_Notify_ExamEnd .up.> N_Exam
+
+' 使用隐藏链接对Note进行布局，这样更稳定
+N_File -[hidden]- N_Exam
+
+' --- 按功能模块划分 ---
+package "核心管理功能" {
+    ' 为了布局清晰，将主用例放在包内定义
+    usecase "1.档案管理" as UC1
+    usecase "2.轮转安排" as UC2
+    usecase "学员管理" as UC_Student
+    usecase "3.教学活动管理" as UC3
+    usecase "4.考核" as UC4
+    
+    Admin -- UC1
+    Admin -- UC2
+    Admin -- UC_Student
+    Admin -- UC3
+    Admin -- UC4
+
+    ' --- 1. 档案管理 ---
+    UC1 --> (导出档案)
+    UC1 --> (查看档案)
+    usecase "审核档案" as UC1_Review
+    UC1 --> UC1_Review
+    UC1 --> (初始建档)
+    (学员档案) --|> UC1_Review
+    (教师档案) --|> UC1_Review
+
+    ' --- 2. 轮转安排 ---
+    usecase "生成轮转计划" as UC2_Generate
+    UC2 --> (查看轮转安排)
+    UC2 --> (更新轮转计划)
+    UC2 --> UC2_Generate
+    UC_Notify_ExamEnd --> UC2_Generate
+    UC2_Generate <|-- (手动排)
+    UC2_Generate <|-- (自动排)
+    UC2_Generate --> (安排带教老师)
+    
+    ' --- 学员管理 ---
+    UC_Student --> (分配导师)
+    UC_Student --> (更新学员结业\n考试情况)
+    UC_Student --> (退培)
+    UC_Student --> (学员休假)
+
+    ' --- 3. 教学活动管理 ---
+    usecase "制定每个月的\n教学计划" as UC3_Plan
+    UC3 --> (查看教学活动)
+    UC3 --> UC3_Plan
+    (推送教学活动) --> UC3_Plan
+    UC3 --> (审核教学活动\n资料)
+    UC3 --> (推送教学活动)
+
+    ' --- 4. 考核 ---
+    usecase "查看题库系统\n推送的考卷" as UC4_ViewExam
+    note right of UC4_ViewExam : (不能看题目)
+    UC4 --> (录入年度考核)
+    UC4 --> (查看成绩以及\n排名)
+    UC4 --> UC4_ViewExam
+    UC4 --> (推送考试)
+}
+
+' --- 时间触发的用例 ---
+package "定时任务" {
+    Time --> (推送交流记录\n上传通知)
+    Time --> (推送教学材料\n上传的通知)
+    Time --> (推送教学评价\n和反思的通知)
+}
+
+@enduml

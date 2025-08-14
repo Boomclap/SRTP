@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>规培导师/带教老师APP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 375px;
+            margin: 0 auto;
+            background: #f8f9fa;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 顶部导航栏 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 44px 20px 20px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .user-details h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .user-role {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .notification-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 角色切换 */
+        .role-switch {
+            background: rgba(255,255,255,0.15);
+            border-radius: 25px;
+            padding: 8px;
+            display: flex;
+            margin-bottom: 10px;
+        }
+
+        .role-tab {
+            flex: 1;
+            text-align: center;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .role-tab.active {
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* 快捷统计 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            padding: 20px;
+            margin-top: -30px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 功能菜单 */
+        .menu-section {
+            padding: 0 20px 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .menu-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .menu-text {
+            font-size: 12px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* 最近活动 */
+        .recent-activities {
+            background: white;
+            border-radius: 15px;
+            margin: 0 20px 20px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: #667eea;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 375px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            padding: 10px 0 30px;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            color: #999;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .nav-text {
+            font-size: 11px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 375px) {
+            .container {
+                max-width: 100%;
+            }
+            
+            .bottom-nav {
+                width: 100%;
+            }
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航栏 -->
+        <header class="header">
+            <div class="user-info">
+                <div style="display: flex; align-items: center;">
+                    <div class="user-avatar">李</div>
+                    <div class="user-details" style="margin-left: 12px;">
+                        <h3>李教授</h3>
+                        <div class="user-role">心内科 · 主任医师</div>
+                    </div>
+                </div>
+                <div class="notification-icon">
+                    🔔
+                    <div class="notification-badge">3</div>
+                </div>
+            </div>
+
+            <!-- 角色切换 -->
+            <div class="role-switch">
+                <div class="role-tab active" data-role="mentor">导师</div>
+                <div class="role-tab" data-role="teacher">带教老师</div>
+            </div>
+        </header>
+
+        <!-- 快捷统计 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="student-count">12</div>
+                <div class="stat-label">在培学员</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activity-count">8</div>
+                <div class="stat-label">本月活动</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pending-count">5</div>
+                <div class="stat-label">待处理</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="score-avg">92</div>
+                <div class="stat-label">平均分</div>
+            </div>
+        </div>
+
+        <!-- 导师功能菜单 -->
+        <div class="menu-section" id="mentor-menu">
+            <h3 class="section-title">导师功能</h3>
+            <div class="menu-grid">
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #667eea;">👤</div>
+                    <div class="menu-text">学员管理</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #f093fb;">📋</div>
+                    <div class="menu-text">档案管理</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #4facfe;">🎯</div>
+                    <div class="menu-text">公共活动</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #43e97b;">🔬</div>
+                    <div class="menu-text">科研案例</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #fa709a;">💬</div>
+                    <div class="menu-text">交流指导</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #ffecd2;">📚</div>
+                    <div class="menu-text">资料中心</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 带教老师功能菜单 -->
+        <div class="menu-section hidden" id="teacher-menu">
+            <h3 class="section-title">带教功能</h3>
+            <div class="menu-grid">
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #667eea;">👥</div>
+                    <div class="menu-text">学员档案</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #f093fb;">📖</div>
+                    <div class="menu-text">小讲座</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #4facfe;">🏥</div>
+                    <div class="menu-text">教学查房</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #43e97b;">💼</div>
+                    <div class="menu-text">病例讨论</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #fa709a;">🤖</div>
+                    <div class="menu-text">AI数字老师</div>
+                </a>
+                <a href="#" class="menu-item">
+                    <div class="menu-icon" style="background: #ffecd2;">📋</div>
+                    <div class="menu-text">档案管理</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 最近活动 -->
+        <div class="recent-activities">
+            <h3 class="section-title">最近活动</h3>
+            <div class="activity-item">
+                <div class="activity-icon">📖</div>
+                <div class="activity-content">
+                    <div class="activity-title">心血管疾病诊疗讲座</div>
+                    <div class="activity-time">今天 14:30</div>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon">👥</div>
+                <div class="activity-content">
+                    <div class="activity-title">张三学员评价待回复</div>
+                    <div class="activity-time">昨天 16:20</div>
+                </div>
+            </div>
+            <div class="activity-item">
+                <div class="activity-icon">🏥</div>
+                <div class="activity-content">
+                    <div class="activity-title">ICU教学查房</div>
+                    <div class="activity-time">昨天 09:00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <nav class="bottom-nav">
+            <a href="#" class="nav-item active">
+                <div class="nav-icon">🏠</div>
+                <div class="nav-text">首页</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon">👥</div>
+                <div class="nav-text">学员</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon">📅</div>
+                <div class="nav-text">活动</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon">💬</div>
+                <div class="nav-text">消息</div>
+            </a>
+            <a href="#" class="nav-item">
+                <div class="nav-icon">👤</div>
+                <div class="nav-text">我的</div>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        // 角色切换功能
+        document.querySelectorAll('.role-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // 移除所有active类
+                document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+                // 添加active类到当前点击的tab
+                this.classList.add('active');
+                
+                const role = this.dataset.role;
+                
+                // 切换菜单显示
+                if (role === 'mentor') {
+                    document.getElementById('mentor-menu').classList.remove('hidden');
+                    document.getElementById('teacher-menu').classList.add('hidden');
+                    // 更新统计数据
+                    document.getElementById('student-count').textContent = '12';
+                    document.getElementById('activity-count').textContent = '8';
+                    document.getElementById('pending-count').textContent = '5';
+                    document.getElementById('score-avg').textContent = '92';
+                } else {
+                    document.getElementById('mentor-menu').classList.add('hidden');
+                    document.getElementById('teacher-menu').classList.remove('hidden');
+                    // 更新统计数据
+                    document.getElementById('student-count').textContent = '8';
+                    document.getElementById('activity-count').textContent = '15';
+                    document.getElementById('pending-count').textContent = '3';
+                    document.getElementById('score-avg').textContent = '88';
+                }
+            });
+        });
+
+        // 菜单项点击效果
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                // 添加点击反馈
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+                
+                // 这里可以添加路由跳转逻辑
+                console.log('点击了:', this.querySelector('.menu-text').textContent);
+            });
+        });
+
+        // 底部导航点击效果
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                // 移除所有active类
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                // 添加active类到当前点击的导航
+                this.classList.add('active');
+            });
+        });
+
+        // 通知点击效果
+        document.querySelector('.notification-icon').addEventListener('click', function() {
+            alert('您有3条未读消息');
+        });
+    </script>
+</body>
+</html>

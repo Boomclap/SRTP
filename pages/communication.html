@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交流记录 - 住院医师规范化培训</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+    <div class="mobile-container">
+        <div class="status-bar">
+            <div class="status-left"><span id="current-time">9:41</span></div>
+            <div class="status-right">
+                <i class="fas fa-signal"></i><i class="fas fa-wifi"></i><i class="fas fa-battery-three-quarters"></i>
+            </div>
+        </div>
+        <div class="flex flex-col h-full bg-gray-50">
+            <div class="safe-area-top bg-white"></div>
+            <div class="flex-1 overflow-y-auto pb-20">
+                <div class="text-center p-8">
+                    <i class="fas fa-comments text-6xl text-gray-300 mb-4"></i>
+                    <h2 class="text-xl font-bold text-gray-900 mb-2">交流记录</h2>
+                    <p class="text-gray-600">此页面将在后续任务中实现</p>
+                </div>
+            </div>
+            <nav class="bottom-nav">
+                <div class="nav-items">
+                    <a href="#" class="nav-item"><i class="fas fa-home"></i><span>首页</span></a>
+                    <a href="#" class="nav-item"><i class="fas fa-user"></i><span>档案</span></a>
+                    <a href="#" class="nav-item"><i class="fas fa-chalkboard-teacher"></i><span>活动</span></a>
+                    <a href="#" class="nav-item"><i class="fas fa-clipboard-check"></i><span>考试</span></a>
+                    <a href="#" class="nav-item"><i class="fas fa-cog"></i><span>我的</span></a>
+                </div>
+            </nav>
+        </div>
+    </div>
+    <script>
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('current-time').textContent = timeString;
+        }
+        updateTime();
+        setInterval(updateTime, 60000);
+    </script>
+</body>
+</html>
