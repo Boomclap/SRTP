@@ -133,6 +133,33 @@
                 opacity: 1;
             }
         }
+
+        /* 考试卡片特殊效果 */
+        .exam-urgent {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exam-urgent::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
     </style>
 </head>
 
@@ -180,31 +207,15 @@
             </div>
         </div>
 
-        <!-- 最新考试通知 -->
-        <div id="examNotice"
-            class="bg-gradient-to-r from-red-50 to-red-100 rounded-xl p-5 shadow-sm border border-red-200 mb-6">
-            <div class="flex items-start space-x-3">
-                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <i class="fas fa-exclamation-triangle text-red-600"></i>
-                </div>
-                <div class="flex-1">
-                    <div class="flex items-center justify-between mb-2">
-                        <h3 class="text-lg font-semibold text-red-900">最新考试通知</h3>
-                        <span class="text-xs text-red-600 bg-red-200 px-2 py-1 rounded-full">管理员推送</span>
-                    </div>
-                    <p class="font-medium text-red-800 mb-1">内科综合能力测试</p>
-                    <p class="text-sm text-red-700 mb-3">考试时间：2025年8月20日 14:00-16:00</p>
-                    <div class="flex space-x-2">
-                        <button onclick="enterExamByCode()"
-                            class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
-                            <i class="fas fa-keyboard mr-1"></i>考试码进入
-                        </button>
-                        <button
-                            class="px-4 py-2 bg-white text-red-600 text-sm font-medium rounded-lg border border-red-300 hover:bg-red-50 transition-colors">
-                            查看详情
-                        </button>
-                    </div>
-                </div>
+        <!-- 待开始的考试 -->
+        <div id="upcomingExams" class="mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">待开始的考试</h3>
+                <span class="text-sm text-blue-600" onclick="window.location.href='../pages/exams.html'">查看全部</span>
+            </div>
+
+            <div id="examsList" class="space-y-3">
+                <!-- 考试项目会通过JavaScript动态加载 -->
             </div>
         </div>
 
@@ -495,19 +506,114 @@
             // 更新消息未读提示
             updateMessageIndicator();
 
-            // 检查是否有最新考试通知
-            checkLatestExamNotice();
+            // 加载待开始的考试
+            loadUpcomingExams();
         });
 
-        // 检查最新考试通知
-        function checkLatestExamNotice() {
-            // 模拟检查是否有管理员推送的考试
-            const hasExamNotice = true; // 实际应该从服务器获取
-            const examNotice = document.getElementById('examNotice');
+        // 加载待开始的考试
+        function loadUpcomingExams() {
+            // 模拟考试数据（实际应该从服务器获取）
+            const upcomingExams = [
+                {
+                    id: 'exam_001',
+                    title: '内科综合能力测试',
+                    startTime: '2025-08-20 14:00',
+                    endTime: '2025-08-20 16:00',
+                    duration: 120,
+                    status: 'upcoming',
+                    isUrgent: true,
+                    description: '涵盖心内科、呼吸科等专业知识'
+                },
+                {
+                    id: 'exam_002',
+                    title: '临床技能操作考核',
+                    startTime: '2025-08-22 09:00',
+                    endTime: '2025-08-22 12:00',
+                    duration: 180,
+                    status: 'upcoming',
+                    isUrgent: false,
+                    description: '实际操作技能考核'
+                },
+                {
+                    id: 'exam_003',
+                    title: '病例分析考试',
+                    startTime: '2025-08-25 15:00',
+                    endTime: '2025-08-25 17:00',
+                    duration: 120,
+                    status: 'upcoming',
+                    isUrgent: false,
+                    description: '综合病例分析能力测试'
+                }
+            ];
 
-            if (!hasExamNotice && examNotice) {
-                examNotice.style.display = 'none';
+            // 过滤掉已过期的考试
+            const now = new Date();
+            const validExams = upcomingExams.filter(exam => {
+                const examDate = new Date(exam.startTime);
+                return examDate > now;
+            });
+
+            const examsList = document.getElementById('examsList');
+            const upcomingExamsContainer = document.getElementById('upcomingExams');
+
+            if (validExams.length === 0) {
+                upcomingExamsContainer.style.display = 'none';
+                return;
             }
+
+            examsList.innerHTML = validExams.map(exam => {
+                const examDate = new Date(exam.startTime);
+                const isToday = examDate.toDateString() === now.toDateString();
+                const isTomorrow = examDate.toDateString() === new Date(now.getTime() + 24 * 60 * 60 * 1000).toDateString();
+
+                let timeLabel = '';
+                let bgColor = '';
+                let borderColor = '';
+                let textColor = '';
+
+                if (exam.isUrgent || isToday) {
+                    timeLabel = '今日';
+                    bgColor = 'bg-red-50';
+                    borderColor = 'border-red-200';
+                    textColor = 'text-red-600';
+                } else if (isTomorrow) {
+                    timeLabel = '明日';
+                    bgColor = 'bg-orange-50';
+                    borderColor = 'border-orange-200';
+                    textColor = 'text-orange-600';
+                } else {
+                    timeLabel = examDate.getMonth() + 1 + '/' + examDate.getDate();
+                    bgColor = 'bg-blue-50';
+                    borderColor = 'border-blue-200';
+                    textColor = 'text-blue-600';
+                }
+
+                return `
+                    <div class="flex items-center space-x-3 p-4 ${bgColor} border ${borderColor} rounded-lg card-hover ${exam.isUrgent || isToday ? 'exam-urgent' : ''}">
+                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm">
+                            <i class="fas fa-clipboard-check ${textColor}"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between mb-1">
+                                <p class="font-medium text-gray-900">${exam.title}</p>
+                                <div class="flex items-center space-x-2">
+                                    ${exam.isUrgent || isToday ? '<span class="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full font-medium">紧急</span>' : ''}
+                                    <span class="text-xs ${textColor} bg-white px-2 py-1 rounded-full">${timeLabel}</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-1">${exam.description}</p>
+                            <p class="text-xs text-gray-500">
+                                ${examDate.toLocaleDateString()} ${examDate.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })} 
+                                · ${exam.duration}分钟
+                            </p>
+                        </div>
+                        <button onclick="enterExam('${exam.id}')" 
+                                class="px-4 py-2 ${exam.isUrgent || isToday ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'} text-white text-sm font-medium rounded-lg transition-colors">
+                            进入考试
+                        </button>
+                    </div>
+                `;
+            }).join('');
         }
 
         // 扫码签到功能
@@ -539,6 +645,25 @@
         function submitCommunicationRecord() {
             // 跳转到交流记录提交页面
             window.location.href = '../pages/communication.html?action=submit';
+        }
+
+        // 直接进入考试
+        function enterExam(examId) {
+            // 模拟考试数据
+            const examTitles = {
+                'exam_001': '内科综合能力测试',
+                'exam_002': '临床技能操作考核',
+                'exam_003': '病例分析考试'
+            };
+
+            const examTitle = examTitles[examId] || '考试';
+
+            // 确认进入考试
+            if (confirm(`确定要进入"${examTitle}"吗？\n\n注意：进入后考试将开始计时，请确保网络稳定。`)) {
+                alert(`正在进入考试：${examTitle}\n\n请仔细阅读考试说明，祝您考试顺利！`);
+                // 实际项目中这里会跳转到考试页面
+                // window.location.href = `../pages/exam-detail.html?id=${examId}`;
+            }
         }
 
         // 考试码进入考试
