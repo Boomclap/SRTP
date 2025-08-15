@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑个人档案</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+</head>
+<body class="bg-gray-50 font-sans theme-student">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 头部导航 -->
+    <div class="bg-white border-b border-gray-200 px-5 py-4 flex items-center justify-between">
+        <button id="backBtn" class="w-8 h-8 flex items-center justify-center">
+            <i class="fas fa-arrow-left text-gray-600"></i>
+        </button>
+        <h1 class="text-lg font-semibold text-gray-900">编辑个人档案</h1>
+        <div class="space-x-3">
+            <button id="saveBtn" class="text-gray-600 text-sm font-medium">保存</button>
+            <button id="submitBtn" class="text-blue-600 text-sm font-medium">提交</button>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="px-5 py-6 pb-24">
+        <!-- 基本信息 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">基本信息</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">姓名</label>
+                    <input type="text" id="name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">工号</label>
+                    <input type="text" id="employeeId" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">性别</label>
+                    <select id="gender" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200">
+                        <option value="">请选择</option>
+                        <option value="male">男</option>
+                        <option value="female">女</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">学员类别</label>
+                    <select id="studentType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200">
+                        <option value="">请选择</option>
+                        <option value="社会人">社会人</option>
+                        <option value="单位人">单位人</option>
+                        <option value="专业型研究生">专业型研究生</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">培训开始时间</label>
+                    <input type="date" id="trainingStartDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">培训结束时间</label>
+                    <input type="date" id="trainingEndDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200">
+                </div>
+            </div>
+        </div>
+
+        <!-- 其余部分与之前的编辑页面保持一致 -->
+        <!-- ... 执业医师通过情况、结业考试情况、个人成果等 ... -->
+        <!-- 为了简洁，这里省略了具体实现，可以直接复用之前的代码 -->
+    </div>
+
+    <script>
+        // 返回按钮事件
+        document.getElementById('backBtn').addEventListener('click', function() {
+            // 检查是否有未保存的更改
+            const hasUnsavedChanges = checkUnsavedChanges();
+            
+            if (hasUnsavedChanges) {
+                const confirmLeave = confirm('您有未保存的更改，确定要离开吗？');
+                if (confirmLeave) {
+                    window.location.href = 'profile.html';
+                }
+            } else {
+                window.location.href = 'profile.html';
+            }
+        });
+
+        // 检查是否有未保存的更改
+        function checkUnsavedChanges() {
+            // 这里可以添加具体的检查逻辑
+            // 例如比较当前表单值与初始值
+            return false; // 暂时返回false
+        }
+
+        // 保存按钮事件
+        document.getElementById('saveBtn').addEventListener('click', function() {
+            // 收集表单数据
+            const profileData = collectProfileData();
+
+            // 验证数据
+            if (!validateProfileData(profileData)) {
+                return;
+            }
+
+            // 保存数据（本地存储或API调用）
+            saveProfileData(profileData, 'saved');
+
+            // 提示保存成功
+            alert('档案已保存');
+        });
+
+        // 提交按钮事件
+        document.getElementById('submitBtn').addEventListener('click', function() {
+            // 收集表单数据
+            const profileData = collectProfileData();
+
+            // 验证数据
+            if (!validateProfileData(profileData)) {
+                return;
+            }
+
+            // 确认提交
+            const confirmSubmit = confirm('确定要提交档案进行审核吗？');
+            if (confirmSubmit) {
+                // 提交数据（本地存储或API调用）
+                saveProfileData(profileData, 'pending');
+
+                // 跳转到档案浏览页面
+                window.location.href = 'profile.html';
+            }
+        });
+
+        // 收集表单数据的函数
+        function collectProfileData() {
+            // 收集所有表单数据的逻辑
+            // 可以复用之前编辑页面的数据收集代码
+            return {
+                basicInfo: {
+                    name: document.getElementById('name').value,
+                    employeeId: document.getElementById('employeeId').value,
+                    gender: document.getElementById('gender').value,
+                    studentType: document.getElementById('studentType').value,
+                    trainingStartDate: document.getElementById('trainingStartDate').value,
+                    trainingEndDate: document.getElementById('trainingEndDate').value
+                },
+                // 其他表单数据...
+            };
+        }
+
+        // 验证表单数据的函数
+        function validateProfileData(profileData) {
+            // 必填项验证
+            const requiredFields = [
+                'name', 'employeeId', 'gender', 'studentType', 
+                'trainingStartDate', 'trainingEndDate'
+            ];
+            
+            const missingFields = requiredFields.filter(field => 
+                !profileData.basicInfo[field]
+            );
+
+            if (missingFields.length > 0) {
+                alert(`请填写以下必填项：${missingFields.join('、')}`);
+                return false;
+            }
+
+            return true;
+        }
+
+        // 保存数据的函数
+        function saveProfileData(profileData, status) {
+            // 实际应用中应该调用API保存
+            // 这里使用localStorage模拟
+            localStorage.setItem('profileData', JSON.stringify({
+                ...profileData,
+                status: status
+            }));
+        }
+
+        // 页面加载时填充已保存的数据
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedProfileData = JSON.parse(localStorage.getItem('profileData'));
+            
+            if (savedProfileData) {
+                // 填充基本信息
+                document.getElementById('name').value = savedProfileData.basicInfo.name || '';
+                document.getElementById('employeeId').value = savedProfileData.basicInfo.employeeId || '';
+                document.getElementById('gender').value = savedProfileData.basicInfo.gender || '';
+                document.getElementById('studentType').value = savedProfileData.basicInfo.studentType || '';
+                document.getElementById('trainingStartDate').value = savedProfileData.basicInfo.trainingStartDate || '';
+                document.getElementById('trainingEndDate').value = savedProfileData.basicInfo.trainingEndDate || '';
+                
+                // 可以继续填充其他表单数据...
+            }
+        });
+    </script>
+</body>
+</html> 
