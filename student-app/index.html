@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -14,26 +15,26 @@
             --primary-light: #3B82F6;
             --primary-dark: #1D4ED8;
         }
-        
+
         /* 环形进度图样式 */
         .circular-progress {
             position: relative;
             width: 100px;
             height: 100px;
         }
-        
+
         .circular-progress svg {
             width: 100%;
             height: 100%;
             transform: rotate(-90deg);
         }
-        
+
         .circular-progress-bg {
             fill: none;
             stroke: #E5E7EB;
             stroke-width: 8;
         }
-        
+
         .circular-progress-bar {
             fill: none;
             stroke: var(--primary-color);
@@ -41,7 +42,7 @@
             stroke-linecap: round;
             transition: stroke-dasharray 0.5s ease;
         }
-        
+
         .circular-progress-text {
             position: absolute;
             top: 50%;
@@ -49,11 +50,92 @@
             transform: translate(-50%, -50%);
             text-align: center;
         }
-        
-        .safe-area-top { height: 44px; }
-        .safe-area-bottom { height: 34px; }
+
+        .safe-area-top {
+            height: 44px;
+        }
+
+        .safe-area-bottom {
+            height: 34px;
+        }
+
+        /* 渐变背景动画 */
+        .gradient-bg {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* 卡片悬浮效果 */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 统计数字动画 */
+        .stat-number {
+            animation: countUp 1s ease-out;
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 进度条动画 */
+        .progress-bar {
+            transition: width 1s ease-in-out;
+        }
+
+        /* 脉搏动画 */
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
     </style>
 </head>
+
 <body class="bg-gray-50 font-sans theme-student">
     <!-- iOS状态栏 -->
     <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
@@ -68,25 +150,27 @@
     <!-- 主内容区域 -->
     <div class="px-5 py-6 pb-24">
         <!-- 个人信息和培训进度 -->
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6 card-hover">
             <div class="flex items-center justify-between">
                 <!-- 用户信息 -->
                 <div class="flex items-center space-x-3">
-                    <div class="w-12 h-12 bg-gray-300 rounded-full flex items-center justify-center text-gray-600 font-medium">
+                    <div
+                        class="w-12 h-12 bg-gray-300 rounded-full flex items-center justify-center text-gray-600 font-medium">
                         张明
                     </div>
                     <div>
                         <h2 class="text-lg font-semibold text-gray-900">张小明</h2>
                         <p class="text-sm text-gray-500">内科 · 规培学员</p>
+                        <p class="text-xs text-blue-600">当前轮转：心内科</p>
                     </div>
                 </div>
-                
+
                 <!-- 培训进度环形图 -->
                 <div class="circular-progress">
                     <svg>
                         <circle class="circular-progress-bg" cx="50" cy="50" r="42"></circle>
-                        <circle class="circular-progress-bar" cx="50" cy="50" r="42" 
-                                stroke-dasharray="87.4 175.9" stroke-dashoffset="0"></circle>
+                        <circle class="circular-progress-bar" cx="50" cy="50" r="42" stroke-dasharray="87.4 175.9"
+                            stroke-dashoffset="0"></circle>
                     </svg>
                     <div class="circular-progress-text">
                         <div class="text-xl font-bold text-blue-600">33%</div>
@@ -94,129 +178,214 @@
                     </div>
                 </div>
             </div>
-            
-            <!-- 进度详情 -->
-            <div class="mt-4 pt-4 border-t border-gray-100">
-                <div class="flex justify-between text-sm">
-                    <span class="text-gray-600">已完成轮转</span>
-                    <span class="font-medium">8/24 个月</span>
+        </div>
+
+        <!-- 最新考试通知 -->
+        <div id="examNotice"
+            class="bg-gradient-to-r from-red-50 to-red-100 rounded-xl p-5 shadow-sm border border-red-200 mb-6">
+            <div class="flex items-start space-x-3">
+                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-exclamation-triangle text-red-600"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-lg font-semibold text-red-900">最新考试通知</h3>
+                        <span class="text-xs text-red-600 bg-red-200 px-2 py-1 rounded-full">管理员推送</span>
+                    </div>
+                    <p class="font-medium text-red-800 mb-1">内科综合能力测试</p>
+                    <p class="text-sm text-red-700 mb-3">考试时间：2025年8月20日 14:00-16:00</p>
+                    <div class="flex space-x-2">
+                        <button onclick="enterExamByCode()"
+                            class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
+                            <i class="fas fa-keyboard mr-1"></i>考试码进入
+                        </button>
+                        <button
+                            class="px-4 py-2 bg-white text-red-600 text-sm font-medium rounded-lg border border-red-300 hover:bg-red-50 transition-colors">
+                            查看详情
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- 当前轮转状态卡片 -->
+        <!-- 即将开始的教学活动 -->
         <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
             <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-900">当前轮转</h3>
-                <span class="px-3 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">进行中</span>
+                <h3 class="text-lg font-semibold text-gray-900">即将开始的教学活动</h3>
+                <span class="text-sm text-blue-600" onclick="window.location.href='activities.html'">查看全部</span>
             </div>
-            
+
             <div class="space-y-3">
-                <div class="flex items-center space-x-3">
-                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                        <i class="fas fa-hospital text-blue-600"></i>
-                    </div>
-                    <div>
-                        <p class="font-medium text-gray-900">心内科</p>
-                        <p class="text-sm text-gray-500">2024.01.01 - 2024.03.31</p>
-                    </div>
-                </div>
-                
-                <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-3 p-3 bg-green-50 border border-green-100 rounded-lg">
                     <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                        <i class="fas fa-user-md text-green-600"></i>
+                        <i class="fas fa-chalkboard-teacher text-green-600"></i>
                     </div>
-                    <div>
-                        <p class="font-medium text-gray-900">李教授</p>
-                        <p class="text-sm text-gray-500">带教老师 · 主任医师</p>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-900">心血管疾病诊疗规范讲座</p>
+                        <p class="text-sm text-gray-500">李教授 · 今天 15:00-17:00</p>
+                        <p class="text-xs text-green-600">地点：学术报告厅A</p>
                     </div>
+                    <span class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded">今日</span>
                 </div>
-                
-                <!-- 轮转进度条 -->
-                <div class="mt-4">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-sm text-gray-600">轮转进度</span>
-                        <span class="text-sm font-medium">65%</span>
+
+                <div class="flex items-center space-x-3 p-3 bg-blue-50 border border-blue-100 rounded-lg">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-microscope text-blue-600"></i>
                     </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                        <div class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 65%"></div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-900">病理切片读片会</p>
+                        <p class="text-sm text-gray-500">王主任 · 明天 09:00-11:00</p>
+                        <p class="text-xs text-blue-600">地点：病理科会议室</p>
                     </div>
+                    <span class="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded">明日</span>
                 </div>
             </div>
         </div>
 
-        <!-- 待办任务列表 -->
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-900">待办任务</h3>
-                <span class="text-sm text-blue-600">查看全部</span>
+        <!-- 我的教学活动统计 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6 card-hover">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">我的教学活动统计</h3>
+
+            <div class="grid grid-cols-3 gap-4">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600 mb-1 stat-number">24</div>
+                    <div class="text-sm text-gray-500">本月参与</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600 mb-1 stat-number">156</div>
+                    <div class="text-sm text-gray-500">累计参与</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-orange-600 mb-1 stat-number">92%</div>
+                    <div class="text-sm text-gray-500">出勤率</div>
+                </div>
             </div>
-            
-            <div class="space-y-3">
-                <div class="flex items-center space-x-3 p-3 bg-red-50 border border-red-100 rounded-lg">
-                    <div class="w-2 h-2 bg-red-500 rounded-full"></div>
-                    <div class="flex-1">
-                        <p class="font-medium text-gray-900">完成教学活动评价</p>
-                        <p class="text-sm text-gray-500">心血管疾病诊疗规范讲座</p>
-                    </div>
-                    <span class="text-xs text-red-600 bg-red-100 px-2 py-1 rounded">紧急</span>
+
+            <!-- 最近活动记录 -->
+            <div class="mt-4 pt-4 border-t border-gray-100">
+                <div class="flex justify-between items-center text-sm">
+                    <span class="text-gray-600">最近参与活动</span>
+                    <span class="text-gray-500">昨天</span>
                 </div>
-                
-                <div class="flex items-center space-x-3 p-3 bg-yellow-50 border border-yellow-100 rounded-lg">
-                    <div class="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                    <div class="flex-1">
-                        <p class="font-medium text-gray-900">提交交流记录</p>
-                        <p class="text-sm text-gray-500">本周学习心得</p>
-                    </div>
-                    <span class="text-xs text-yellow-600 bg-yellow-100 px-2 py-1 rounded">今日</span>
-                </div>
-                
-                <div class="flex items-center space-x-3 p-3 bg-gray-50 border border-gray-100 rounded-lg">
-                    <div class="w-2 h-2 bg-gray-400 rounded-full"></div>
-                    <div class="flex-1">
-                        <p class="font-medium text-gray-900">参加模拟考试</p>
-                        <p class="text-sm text-gray-500">月度综合测试</p>
-                    </div>
-                    <span class="text-xs text-gray-600 bg-gray-100 px-2 py-1 rounded">本周</span>
-                </div>
+                <p class="text-sm font-medium text-gray-900 mt-1">急诊科病例讨论会</p>
             </div>
         </div>
 
-        <!-- 快捷功能网格 -->
+        <!-- 快捷功能区 -->
         <div class="mb-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">快捷功能</h3>
             <div class="grid grid-cols-2 gap-4">
-                <a href="rotation.html" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
-                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-3">
-                        <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
+                <!-- 扫码签到 -->
+                <button onclick="openQRScanner()"
+                    class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-4 text-white text-center hover:shadow-lg transition-all">
+                    <div
+                        class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-qrcode text-white text-xl"></i>
                     </div>
-                    <p class="font-medium text-gray-900 mb-1">轮转安排</p>
-                    <p class="text-xs text-gray-500">查看轮转计划</p>
-                </a>
-                
-                <a href="activities.html" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
-                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-3">
-                        <i class="fas fa-chalkboard-teacher text-green-600 text-xl"></i>
+                    <p class="font-medium mb-1">扫码签到</p>
+                    <p class="text-xs opacity-90">活动签到打卡</p>
+                </button>
+
+                <!-- 提交交流记录 -->
+                <button onclick="submitCommunicationRecord()"
+                    class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-4 text-white text-center hover:shadow-lg transition-all">
+                    <div
+                        class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-edit text-white text-xl"></i>
                     </div>
-                    <p class="font-medium text-gray-900 mb-1">教学活动</p>
-                    <p class="text-xs text-gray-500">参与学习活动</p>
-                </a>
-                
-                <a href="../pages/exams.html" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
-                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-3">
-                        <i class="fas fa-clipboard-check text-purple-600 text-xl"></i>
+                    <p class="font-medium mb-1">交流记录</p>
+                    <p class="text-xs opacity-90">提交学习心得</p>
+                </button>
+
+                <!-- 考试码进入 -->
+                <button onclick="enterExamByCode()"
+                    class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-4 text-white text-center hover:shadow-lg transition-all">
+                    <div
+                        class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-keyboard text-white text-xl"></i>
                     </div>
-                    <p class="font-medium text-gray-900 mb-1">考核</p>
-                    <p class="text-xs text-gray-500">成绩与考试</p>
-                </a>
-                
-                <a href="../pages/communication.html" class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 text-center hover:shadow-md transition-shadow">
-                    <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-3">
-                        <i class="fas fa-comments text-orange-600 text-xl"></i>
+                    <p class="font-medium mb-1">考试码进入</p>
+                    <p class="text-xs opacity-90">输入考试码参考</p>
+                </button>
+
+                <!-- 轮转安排 -->
+                <a href="rotation.html"
+                    class="bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl p-4 text-white text-center hover:shadow-lg transition-all">
+                    <div
+                        class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-calendar-alt text-white text-xl"></i>
                     </div>
-                    <p class="font-medium text-gray-900 mb-1">交流记录</p>
-                    <p class="text-xs text-gray-500">学习心得分享</p>
+                    <p class="font-medium mb-1">轮转安排</p>
+                    <p class="text-xs opacity-90">查看轮转计划</p>
                 </a>
+            </div>
+        </div>
+
+        <!-- 本周提醒事项 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">本周提醒</h3>
+                <i class="fas fa-bell text-gray-400"></i>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center space-x-3 p-3 bg-yellow-50 border border-yellow-100 rounded-lg">
+                    <div class="w-2 h-2 bg-yellow-500 rounded-full pulse-dot"></div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-900">月度交流记录提交</p>
+                        <p class="text-sm text-gray-500">系统提醒：请在本周五前提交</p>
+                    </div>
+                    <span class="text-xs text-yellow-600 bg-yellow-100 px-2 py-1 rounded">待办</span>
+                </div>
+
+                <div class="flex items-center space-x-3 p-3 bg-blue-50 border border-blue-100 rounded-lg">
+                    <div class="w-2 h-2 bg-blue-500 rounded-full pulse-dot"></div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-900">轮转科室评价</p>
+                        <p class="text-sm text-gray-500">对心内科轮转进行评价反馈</p>
+                    </div>
+                    <span class="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded">本周</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 学习进度概览 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">学习进度概览</h3>
+
+            <div class="space-y-4">
+                <!-- 轮转进度 -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">轮转进度</span>
+                        <span class="text-sm font-medium">8/24 个月</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-blue-600 h-2 rounded-full progress-bar" style="width: 33%"></div>
+                    </div>
+                </div>
+
+                <!-- 考核通过率 -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">考核通过率</span>
+                        <span class="text-sm font-medium">85%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-green-600 h-2 rounded-full progress-bar" style="width: 85%"></div>
+                    </div>
+                </div>
+
+                <!-- 学分获得 -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">学分获得</span>
+                        <span class="text-sm font-medium">45/60 分</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-purple-600 h-2 rounded-full progress-bar" style="width: 75%"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -228,14 +397,16 @@
                 <i class="fas fa-home text-lg mb-1"></i>
                 <span class="text-xs font-medium">首页</span>
             </button>
-            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='messages.html'">
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='messages.html'">
                 <div class="relative">
                     <i class="fas fa-bell text-lg mb-1"></i>
                     <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full" id="homeUnreadDot"></span>
                 </div>
                 <span class="text-xs">消息</span>
             </button>
-            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='profile.html'">
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='profile.html'">
                 <i class="fas fa-user text-lg mb-1"></i>
                 <span class="text-xs">我的</span>
             </button>
@@ -259,31 +430,36 @@
                 </div>
                 <div class="p-5">
                     <div class="grid grid-cols-3 gap-4">
-                        <button onclick="window.location.href='rotation.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='rotation.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">轮转安排</span>
                         </button>
-                        <button onclick="window.location.href='activities.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='activities.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-chalkboard-teacher text-green-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">教学活动</span>
                         </button>
-                        <button onclick="window.location.href='../pages/exams.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/exams.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-clipboard-check text-purple-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">考核</span>
                         </button>
-                        <button onclick="window.location.href='../pages/communication.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/communication.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-comments text-orange-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">交流记录</span>
                         </button>
-                        <button onclick="window.location.href='../pages/settings.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/settings.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-cog text-gray-600 text-xl"></i>
                             </div>
@@ -301,13 +477,13 @@
     <script src="../shared/data/activities.js"></script>
     <script src="../shared/data/messages.js"></script>
     <script src="../shared/components/html-components.js"></script>
-    
+
     <script>
         // 初始化页面数据
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             // 使用真实数据更新界面
             const currentStudent = window.usersData.students[0]; // 张小明
-            
+
             // 更新培训进度
             const progressPercentage = currentStudent.trainingProgress.percentage;
             const circumference = 2 * Math.PI * 42; // 半径42的圆周长
@@ -315,22 +491,78 @@
             const offset = circumference - (progressPercentage / 100) * circumference;
             progressBar.style.strokeDasharray = `${circumference}`;
             progressBar.style.strokeDashoffset = `${offset}`;
-            
-            // 更新轮转进度条
-            const rotationProgress = currentStudent.currentRotation.progress;
-            const rotationProgressBar = document.querySelector('.bg-blue-600');
-            rotationProgressBar.style.width = `${rotationProgress}%`;
-            
+
             // 更新消息未读提示
             updateMessageIndicator();
+
+            // 检查是否有最新考试通知
+            checkLatestExamNotice();
         });
-        
+
+        // 检查最新考试通知
+        function checkLatestExamNotice() {
+            // 模拟检查是否有管理员推送的考试
+            const hasExamNotice = true; // 实际应该从服务器获取
+            const examNotice = document.getElementById('examNotice');
+
+            if (!hasExamNotice && examNotice) {
+                examNotice.style.display = 'none';
+            }
+        }
+
+        // 扫码签到功能
+        function openQRScanner() {
+            // 检查是否支持摄像头
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                // 实际项目中这里会打开摄像头进行二维码扫描
+                alert('正在打开摄像头进行扫码签到...\n\n(演示版本：实际使用时会调用摄像头API)');
+            } else {
+                alert('您的设备不支持摄像头功能，请手动输入签到码');
+                const code = prompt('请输入签到码：');
+                if (code) {
+                    processSignInCode(code);
+                }
+            }
+        }
+
+        // 处理签到码
+        function processSignInCode(code) {
+            // 模拟签到处理
+            if (code && code.length >= 6) {
+                alert('签到成功！\n活动：心血管疾病诊疗规范讲座\n时间：' + new Date().toLocaleString());
+            } else {
+                alert('签到码格式不正确，请重新输入');
+            }
+        }
+
+        // 提交交流记录
+        function submitCommunicationRecord() {
+            // 跳转到交流记录提交页面
+            window.location.href = '../pages/communication.html?action=submit';
+        }
+
+        // 考试码进入考试
+        function enterExamByCode() {
+            const examCode = prompt('请输入考试码：');
+            if (examCode) {
+                // 验证考试码格式
+                if (examCode.length >= 6) {
+                    // 模拟验证考试码
+                    alert('正在验证考试码...\n\n验证成功！即将进入考试：内科综合能力测试');
+                    // 实际项目中这里会跳转到考试页面
+                    // window.location.href = '../pages/exams.html?code=' + examCode;
+                } else {
+                    alert('考试码格式不正确，请重新输入');
+                }
+            }
+        }
+
         // 更新消息未读提示
         function updateMessageIndicator() {
             if (window.messagesData) {
                 const messageStats = window.messagesData.messageStats.student_001 || {};
                 const unreadDot = document.getElementById('homeUnreadDot');
-                
+
                 if (unreadDot) {
                     if (messageStats.unread > 0) {
                         unreadDot.style.display = 'block';
@@ -340,22 +572,42 @@
                 }
             }
         }
-        
+
         // 更多菜单功能
         function showMoreMenu() {
             document.getElementById('moreMenu').classList.remove('hidden');
         }
-        
+
         function hideMoreMenu() {
             document.getElementById('moreMenu').classList.add('hidden');
         }
-        
+
         // 点击背景关闭菜单
-        document.getElementById('moreMenu').addEventListener('click', function(e) {
+        document.getElementById('moreMenu').addEventListener('click', function (e) {
             if (e.target === this) {
                 hideMoreMenu();
             }
         });
+
+        // 模拟数据更新（实际项目中应该从服务器获取）
+        function updateDashboardData() {
+            // 更新教学活动统计
+            const stats = {
+                monthlyActivities: 24,
+                totalActivities: 156,
+                attendanceRate: 92
+            };
+
+            // 更新学习进度
+            const progress = {
+                rotation: 33, // 8/24个月
+                examPass: 85,
+                credits: 75  // 45/60分
+            };
+
+            // 这里可以添加实际的数据更新逻辑
+        }
     </script>
 </body>
+
 </html>
