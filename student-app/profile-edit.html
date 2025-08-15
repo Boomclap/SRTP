@@ -8,6 +8,123 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../shared/styles/theme.css">
     <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --primary-blue-light: #3b82f6;
+            --primary-blue-dark: #1d4ed8;
+            --secondary-blue: #dbeafe;
+            --accent-blue: #eff6ff;
+        }
+        
+        .theme-student {
+            --primary-color: var(--primary-blue);
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid #f3f4f6;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            color: var(--primary-blue-dark);
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .btn-add {
+            background: var(--primary-blue);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-add:hover {
+            background: var(--primary-blue-dark);
+        }
+        
+        .achievement-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .details-section {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--accent-blue);
+            border-radius: 0.5rem;
+            border: 1px solid var(--secondary-blue);
+        }
+    </style>
 </head>
 <body class="bg-gray-50 font-sans theme-student">
     <!-- iOS状态栏 -->
@@ -74,9 +191,163 @@
             </div>
         </div>
 
-        <!-- 其余部分与之前的编辑页面保持一致 -->
-        <!-- ... 执业医师通过情况、结业考试情况、个人成果等 ... -->
-        <!-- 为了简洁，这里省略了具体实现，可以直接复用之前的代码 -->
+        <!-- 执业医师通过情况 -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-user-md"></i>
+                执业医师通过情况
+            </h2>
+            <div class="form-group">
+                <label class="form-label">总体通过情况</label>
+                <select id="examOverallStatus" class="form-input" onchange="toggleExamDetails()">
+                    <option value="">请选择</option>
+                    <option value="passed">已通过</option>
+                    <option value="not_passed">未通过</option>
+                    <option value="not_taken">未参加</option>
+                </select>
+            </div>
+            <div id="examDetails" class="details-section" style="display: none;">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">实践技能通过情况</label>
+                        <select id="skillStatus" class="form-input">
+                            <option value="">请选择</option>
+                            <option value="passed">已通过</option>
+                            <option value="not_passed">未通过</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">理论考试通过情况</label>
+                        <select id="theoryStatus" class="form-input">
+                            <option value="">请选择</option>
+                            <option value="passed">已通过</option>
+                            <option value="not_passed">未通过</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">总考试次数</label>
+                        <input type="number" id="totalExamCount" class="form-input" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">培训后考试次数</label>
+                        <input type="number" id="postTrainingExamCount" class="form-input" min="0">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结业考试通过情况 -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-graduation-cap"></i>
+                结业考试通过情况
+            </h2>
+            <div class="form-group">
+                <label class="form-label">结业考试状态</label>
+                <select id="graduationExamStatus" class="form-input" onchange="toggleGraduationDetails()">
+                    <option value="">请选择</option>
+                    <option value="passed">已通过</option>
+                    <option value="not_passed">未通过</option>
+                    <option value="not_taken">未参加</option>
+                </select>
+            </div>
+            <div id="graduationDetails" class="details-section" style="display: none;">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label">首次考试是否通过</label>
+                        <div class="radio-group">
+                            <div class="radio-item">
+                                <input type="radio" id="firstExamPassYes" name="firstExamPass" value="yes">
+                                <label for="firstExamPassYes">是</label>
+                            </div>
+                            <div class="radio-item">
+                                <input type="radio" id="firstExamPassNo" name="firstExamPass" value="no">
+                                <label for="firstExamPassNo">否</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">结业年份</label>
+                        <input type="number" id="graduationYear" class="form-input" min="2020" max="2030">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">结业考试成绩</label>
+                        <input type="number" id="graduationExamScore" class="form-input" min="0" max="100" step="0.1">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">是否有后续考试</label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" id="hasSubsequentYes" name="hasSubsequent" value="yes" onchange="toggleSubsequentExam()">
+                            <label for="hasSubsequentYes">是</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="hasSubsequentNo" name="hasSubsequent" value="no" onchange="toggleSubsequentExam()">
+                            <label for="hasSubsequentNo">否</label>
+                        </div>
+                    </div>
+                </div>
+                <div id="subsequentExamDetails" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label">后续考试详情</label>
+                        <textarea id="subsequentExamInfo" class="form-input" rows="3" placeholder="请描述后续考试情况"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 教学成果 -->
+        <div class="section-card">
+            <h2 class="section-title">
+                <i class="fas fa-trophy"></i>
+                教学成果
+            </h2>
+            
+            <!-- 论文 -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-semibold text-gray-800">论文发表</h3>
+                    <button type="button" class="btn-add" onclick="addPaper()">
+                        <i class="fas fa-plus mr-1"></i>添加论文
+                    </button>
+                </div>
+                <div id="papersContainer"></div>
+            </div>
+            
+            <!-- 课题 -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-semibold text-gray-800">课题研究</h3>
+                    <button type="button" class="btn-add" onclick="addProject()">
+                        <i class="fas fa-plus mr-1"></i>添加课题
+                    </button>
+                </div>
+                <div id="projectsContainer"></div>
+            </div>
+            
+            <!-- 奖项 -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-semibold text-gray-800">获奖情况</h3>
+                    <button type="button" class="btn-add" onclick="addAward()">
+                        <i class="fas fa-plus mr-1"></i>添加奖项
+                    </button>
+                </div>
+                <div id="awardsContainer"></div>
+            </div>
+            
+            <!-- 参会记录 -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-semibold text-gray-800">参会记录</h3>
+                    <button type="button" class="btn-add" onclick="addConference()">
+                        <i class="fas fa-plus mr-1"></i>添加参会记录
+                    </button>
+                </div>
+                <div id="conferencesContainer"></div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -177,21 +448,277 @@
             return true;
         }
 
+        // 切换考试详情显示
+        function toggleExamDetails() {
+            const status = document.getElementById('examOverallStatus').value;
+            const details = document.getElementById('failedExamDetails');
+            if (status === '未通过') {
+                details.classList.remove('hidden');
+            } else {
+                details.classList.add('hidden');
+            }
+        }
+
+        // 切换结业考试详情
+        function toggleGraduationDetails() {
+            const status = document.getElementById('graduationExamStatus').value;
+            const details = document.getElementById('graduationExamPassedDetails');
+            if (status === '通过') {
+                details.classList.remove('hidden');
+            } else {
+                details.classList.add('hidden');
+            }
+        }
+
+        // 切换后续考试详情
+        function toggleSubsequentExam() {
+            const firstPass = document.getElementById('firstExamPass').value;
+            const details = document.getElementById('subsequentExamDetails');
+            if (firstPass === '否') {
+                details.classList.remove('hidden');
+            } else {
+                details.classList.add('hidden');
+            }
+        }
+
+        // 添加论文
+        function addPaper() {
+            const paper = {
+                id: Date.now(),
+                title: '',
+                publication: '',
+                publishDate: '',
+                journalLevel: '',
+                isFirstAuthor: '',
+                residencyYear: ''
+            };
+            papers.push(paper);
+            renderPapers();
+        }
+
+        // 添加课题
+        function addProject() {
+            const project = {
+                id: Date.now(),
+                name: '',
+                type: '',
+                date: '',
+                level: '',
+                rank: '',
+                residencyYear: ''
+            };
+            projects.push(project);
+            renderProjects();
+        }
+
+        // 添加奖项
+        function addAward() {
+            const award = {
+                id: Date.now(),
+                name: '',
+                issuer: '',
+                date: '',
+                level: '',
+                residencyYear: ''
+            };
+            awards.push(award);
+            renderAwards();
+        }
+
+        // 添加参会记录
+        function addConference() {
+            const conference = {
+                id: Date.now(),
+                name: '',
+                organizer: '',
+                date: '',
+                level: '',
+                hasSpoken: '',
+                residencyYear: ''
+            };
+            conferences.push(conference);
+            renderConferences();
+        }
+
+        // 渲染论文列表
+        function renderPapers() {
+            const container = document.getElementById('papersList');
+            container.innerHTML = papers.map(paper => `
+                <div class="achievement-item">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="form-label">论文标题 <span class="text-red-500">*</span></label>
+                            <input type="text" class="form-input" value="${paper.title}" 
+                                   onchange="updatePaper(${paper.id}, 'title', this.value)" placeholder="请输入论文标题">
+                        </div>
+                        <div>
+                            <label class="form-label">发表期刊</label>
+                            <input type="text" class="form-input" value="${paper.publication}" 
+                                   onchange="updatePaper(${paper.id}, 'publication', this.value)" placeholder="请输入期刊名称">
+                        </div>
+                        <div>
+                            <label class="form-label">发表日期</label>
+                            <input type="date" class="form-input" value="${paper.publishDate}" 
+                                   onchange="updatePaper(${paper.id}, 'publishDate', this.value)">
+                        </div>
+                        <div>
+                            <label class="form-label">期刊级别</label>
+                            <select class="form-input" onchange="updatePaper(${paper.id}, 'journalLevel', this.value)">
+                                <option value="">请选择</option>
+                                <option value="SCI" ${paper.journalLevel === 'SCI' ? 'selected' : ''}>SCI</option>
+                                <option value="核心期刊" ${paper.journalLevel === '核心期刊' ? 'selected' : ''}>核心期刊</option>
+                                <option value="普通期刊" ${paper.journalLevel === '普通期刊' ? 'selected' : ''}>普通期刊</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">是否第一作者</label>
+                            <select class="form-input" onchange="updatePaper(${paper.id}, 'isFirstAuthor', this.value)">
+                                <option value="">请选择</option>
+                                <option value="是" ${paper.isFirstAuthor === '是' ? 'selected' : ''}>是</option>
+                                <option value="否" ${paper.isFirstAuthor === '否' ? 'selected' : ''}>否</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">住培年级</label>
+                            <select class="form-input" onchange="updatePaper(${paper.id}, 'residencyYear', this.value)">
+                                <option value="">请选择</option>
+                                <option value="R1" ${paper.residencyYear === 'R1' ? 'selected' : ''}>R1</option>
+                                <option value="R2" ${paper.residencyYear === 'R2' ? 'selected' : ''}>R2</option>
+                                <option value="R3" ${paper.residencyYear === 'R3' ? 'selected' : ''}>R3</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end mt-3">
+                        <button type="button" class="delete-btn" onclick="deletePaper(${paper.id})">
+                            <i class="fas fa-trash mr-1"></i>删除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 更新论文数据
+        function updatePaper(id, field, value) {
+            const paper = papers.find(p => p.id === id);
+            if (paper) {
+                paper[field] = value;
+            }
+        }
+
+        // 删除论文
+        function deletePaper(id) {
+            papers = papers.filter(p => p.id !== id);
+            renderPapers();
+        }
+
+        function updateProject(id, field, value) {
+            const project = projects.find(p => p.id === id);
+            if (project) {
+                project[field] = value;
+            }
+        }
+
+        function deleteProject(id) {
+            projects = projects.filter(p => p.id !== id);
+            renderProjects();
+        }
+
+        // 更新奖项数据
+        function updateAward(id, field, value) {
+            const award = awards.find(a => a.id === id);
+            if (award) {
+                award[field] = value;
+            }
+        }
+
+        // 删除奖项
+        function deleteAward(id) {
+            awards = awards.filter(a => a.id !== id);
+            renderAwards();
+        }
+
+        // 更新参会记录数据
+        function updateConference(id, field, value) {
+            const conference = conferences.find(c => c.id === id);
+            if (conference) {
+                conference[field] = value;
+            }
+        }
+
+        // 删除参会记录
+        function deleteConference(id) {
+            conferences = conferences.filter(c => c.id !== id);
+            renderConferences();
+        }
+
+        // 收集表单数据的函数
+        function collectProfileData() {
+            return {
+                basicInfo: {
+                    name: document.getElementById('name').value,
+                    employeeId: document.getElementById('employeeId').value,
+                    gender: document.getElementById('gender').value,
+                    studentType: document.getElementById('studentType').value,
+                    trainingStartDate: document.getElementById('trainingStartDate').value,
+                    trainingEndDate: document.getElementById('trainingEndDate').value
+                },
+                examStatus: {
+                    overallStatus: document.getElementById('examOverallStatus').value,
+                    skillStatus: document.getElementById('skillStatus')?.value || '',
+                    theoryStatus: document.getElementById('theoryStatus')?.value || '',
+                    totalExamCount: document.getElementById('totalExamCount')?.value || '',
+                    postTrainingExamCount: document.getElementById('postTrainingExamCount')?.value || ''
+                },
+                graduationExam: {
+                    status: document.getElementById('graduationExamStatus').value,
+                    firstExamPass: document.getElementById('firstExamPass')?.value || '',
+                    graduationYear: document.getElementById('graduationYear')?.value || '',
+                    graduationExamScore: document.getElementById('graduationExamScore')?.value || ''
+                },
+                papers: papers,
+                projects: projects,
+                awards: awards,
+                conferences: conferences
+            };
+        }
+
+        // 验证表单数据的函数
+        function validateProfileData(profileData) {
+            const requiredFields = [
+                { field: 'name', name: '姓名' },
+                { field: 'employeeId', name: '工号' },
+                { field: 'gender', name: '性别' },
+                { field: 'studentType', name: '学员类别' },
+                { field: 'trainingStartDate', name: '培训开始时间' },
+                { field: 'trainingEndDate', name: '培训结束时间' }
+            ];
+            
+            const missingFields = requiredFields.filter(item => 
+                !profileData.basicInfo[item.field]
+            );
+
+            if (missingFields.length > 0) {
+                alert(`请填写以下必填项：${missingFields.map(f => f.name).join('、')}`);
+                return false;
+            }
+
+            return true;
+        }
+
         // 保存数据的函数
         function saveProfileData(profileData, status) {
-            // 实际应用中应该调用API保存
-            // 这里使用localStorage模拟
             localStorage.setItem('profileData', JSON.stringify({
                 ...profileData,
-                status: status
+                status: status,
+                lastModified: new Date().toISOString()
             }));
         }
 
         // 页面加载时填充已保存的数据
         document.addEventListener('DOMContentLoaded', function() {
-            const savedProfileData = JSON.parse(localStorage.getItem('profileData'));
+            const savedProfileData = JSON.parse(localStorage.getItem('profileData') || '{}');
             
-            if (savedProfileData) {
+            if (savedProfileData.basicInfo) {
                 // 填充基本信息
                 document.getElementById('name').value = savedProfileData.basicInfo.name || '';
                 document.getElementById('employeeId').value = savedProfileData.basicInfo.employeeId || '';
@@ -200,7 +727,28 @@
                 document.getElementById('trainingStartDate').value = savedProfileData.basicInfo.trainingStartDate || '';
                 document.getElementById('trainingEndDate').value = savedProfileData.basicInfo.trainingEndDate || '';
                 
-                // 可以继续填充其他表单数据...
+                // 填充考试信息
+                if (savedProfileData.examStatus) {
+                    document.getElementById('examOverallStatus').value = savedProfileData.examStatus.overallStatus || '';
+                    toggleExamDetails();
+                }
+                
+                // 填充结业考试信息
+                if (savedProfileData.graduationExam) {
+                    document.getElementById('graduationExamStatus').value = savedProfileData.graduationExam.status || '';
+                    toggleGraduationDetails();
+                }
+                
+                // 填充成果数据
+                papers = savedProfileData.papers || [];
+                projects = savedProfileData.projects || [];
+                awards = savedProfileData.awards || [];
+                conferences = savedProfileData.conferences || [];
+                
+                renderPapers();
+                renderProjects();
+                renderAwards();
+                renderConferences();
             }
         });
     </script>

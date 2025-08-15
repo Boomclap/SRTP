@@ -242,31 +242,36 @@
                 </div>
                 <div class="p-5">
                     <div class="grid grid-cols-3 gap-4">
-                        <button onclick="window.location.href='../pages/rotation.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/rotation.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">轮转安排</span>
                         </button>
-                        <button onclick="window.location.href='../pages/activities.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/activities.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-chalkboard-teacher text-green-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">教学活动</span>
                         </button>
-                        <button onclick="window.location.href='../pages/exams.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/exams.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-clipboard-check text-purple-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">考核</span>
                         </button>
-                        <button onclick="window.location.href='../pages/communication.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/communication.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-comments text-orange-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">交流记录</span>
                         </button>
-                        <button onclick="window.location.href='../pages/settings.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/settings.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-cog text-gray-600 text-xl"></i>
                             </div>
@@ -596,7 +601,7 @@
         function showMoreMenu() {
             document.getElementById('moreMenu').classList.remove('hidden');
         }
-        
+
         function hideMoreMenu() {
             document.getElementById('moreMenu').classList.add('hidden');
         }
@@ -607,9 +612,9 @@
                 closeModal();
             }
         });
-        
+
         // 点击更多菜单背景关闭
-        document.getElementById('moreMenu').addEventListener('click', function(e) {
+        document.getElementById('moreMenu').addEventListener('click', function (e) {
             if (e.target === this) {
                 hideMoreMenu();
             }
