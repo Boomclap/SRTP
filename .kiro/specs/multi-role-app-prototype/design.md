@@ -57,9 +57,8 @@ graph LR
     subgraph "带教老师功能"
         A1[档案管理]
         A2[带教学员管理]
-        A3[考核]
-        A4[教学活动管理]
-        A5[AI教学助手]
+        A3[教学活动管理]
+        A4[AI教学助手]
     end
     
     subgraph "导师扩展功能"
@@ -73,7 +72,6 @@ graph LR
     A --> A2
     A --> A3
     A --> A4
-    A --> A5
     
     C --> C1
     C --> C2
@@ -156,7 +154,11 @@ graph LR
 - 筛选器（规1/规2/规3、是否评价、年度月份）
 - 活动卡片列表
 - 签到二维码扫描
-- 评价反思表单
+- 教学评价表单（基于活动类型的模板）
+  - 小讲课评价模板：讲课内容、表达能力、互动效果、时间控制
+  - 教学查房评价模板：病例分析、临床思维、指导效果、专业水平
+  - 病例讨论评价模板：讨论引导、知识点讲解、参与度、总结能力
+- 学员反思记录表单
 
 ##### 1.6 考核 (student-app/exams.html)
 **设计要点:**
@@ -190,26 +192,25 @@ graph LR
 
 ##### 2.3 带教学员管理 (teacher-app/students.html)
 **设计要点:**
-- 当前带教学员列表
-- 学员轮转时间信息
+- 当前和历史带教学员列表
+- 学员轮转时间信息和轮转次数显示
 - 学员档案快速查看
-- 联系方式和沟通记录
-
-##### 2.4 考核 (teacher-app/assessment.html)
-**设计要点:**
-- 成绩录入表单
-- 历史成绩查看
-- 成绩修改功能
+- 成绩录入表单（日常考核、出科考核）
+- 基于轮转次数的多次考核录入支持
+- 历史成绩查看和成绩修改功能
 - 考核统计分析
+- 联系方式
 
-##### 2.5 教学活动管理 (teacher-app/activities.html)
+##### 2.4 教学活动管理 (teacher-app/activities.html)
 **设计要点:**
 - 教学任务查看
 - 活动信息编辑
 - 活动推送功能
-- 学员参与情况
+- 学员参与情况统计
+- 学员教学评价查看（按评价模板分类显示）
+- 评价统计分析和反馈汇总
 
-##### 2.6 AI教学助手 (teacher-app/ai-assistant.html)
+##### 2.5 AI教学助手 (teacher-app/ai-assistant.html)
 **设计要点:**
 - 三种AI工具入口（小讲课、教学查房、病例讨论）
 - AI对话界面
@@ -425,6 +426,65 @@ const teachingActivity = {
   teacher: "string",
   participants: [],
   status: "planned|ongoing|completed"
+}
+```
+
+#### 学员考核模型
+```javascript
+const studentAssessment = {
+  studentId: "string",
+  teacherId: "string",
+  rotationId: "string",
+  rotationPeriod: "string",
+  dailyScores: [
+    {
+      date: "string",
+      score: "number",
+      comments: "string"
+    }
+  ],
+  departmentExitScore: {
+    score: "number",
+    date: "string",
+    comments: "string"
+  },
+  canEdit: "boolean",
+  submissionStatus: "draft|submitted|approved"
+}
+```
+
+#### 教学活动评价模型
+```javascript
+const teachingEvaluation = {
+  activityId: "string",
+  studentId: "string",
+  teacherId: "string",
+  activityType: "lecture|ward_round|case_discussion",
+  evaluationTemplate: {
+    lecture: {
+      content: "number", // 讲课内容 1-5分
+      expression: "number", // 表达能力 1-5分
+      interaction: "number", // 互动效果 1-5分
+      timeControl: "number" // 时间控制 1-5分
+    },
+    ward_round: {
+      caseAnalysis: "number", // 病例分析 1-5分
+      clinicalThinking: "number", // 临床思维 1-5分
+      guidance: "number", // 指导效果 1-5分
+      expertise: "number" // 专业水平 1-5分
+    },
+    case_discussion: {
+      facilitation: "number", // 讨论引导 1-5分
+      knowledge: "number", // 知识点讲解 1-5分
+      participation: "number", // 参与度 1-5分
+      summary: "number" // 总结能力 1-5分
+    }
+  },
+  overallRating: "number", // 总体评分 1-5分
+  comments: "string", // 评价意见
+  reflection: "string", // 学员反思
+  submissionDate: "date",
+  status: "draft|submitted|reviewed"
 }
 ```
 
