@@ -253,6 +253,34 @@
             color: #6B7280;
         }
 
+        /* 桌面系统卡片样式 */
+        .desktop-system {
+            border: 2px solid #374151;
+            position: relative;
+        }
+
+        .desktop-system::before {
+            content: 'WEB';
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: #374151;
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 600;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            letter-spacing: 0.05em;
+        }
+
+        .desktop-system .app-preview-btn {
+            background: linear-gradient(135deg, #1F2937, #374151) !important;
+        }
+
+        .desktop-system .app-preview-btn:hover {
+            background: linear-gradient(135deg, #111827, #1F2937) !important;
+        }
+
         /* 响应式设计 */
         @media (max-width: 768px) {
             .showcase-title {
@@ -301,8 +329,44 @@
             </div>
         </div>
 
-        <!-- 四个APP展示网格 -->
+        <!-- 五个系统展示网格 -->
         <div class="app-grid">
+            <!-- 统一后台管理系统 -->
+            <div class="app-card desktop-system" data-app="admin-web">
+                <div class="app-header">
+                    <div class="app-icon" style="background: linear-gradient(135deg, #1F2937, #374151);">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <div class="app-info">
+                        <h3>统一后台管理系统</h3>
+                        <p>桌面端Web管理平台</p>
+                    </div>
+                </div>
+                <div class="app-features">
+                    <ul class="feature-list">
+                        <li class="feature-item">
+                            <i class="fas fa-check"></i>
+                            多角色统一登录与权限管理
+                        </li>
+                        <li class="feature-item">
+                            <i class="fas fa-check"></i>
+                            批量操作与数据导入导出
+                        </li>
+                        <li class="feature-item">
+                            <i class="fas fa-check"></i>
+                            高级筛选与统计分析
+                        </li>
+                        <li class="feature-item">
+                            <i class="fas fa-check"></i>
+                            桌面端优化的操作体验
+                        </li>
+                    </ul>
+                </div>
+                <button class="app-preview-btn" style="background: linear-gradient(135deg, #1F2937, #374151);">
+                    <i class="fas fa-external-link-alt mr-2"></i>打开后台管理系统
+                </button>
+            </div>
+
             <!-- 学员APP -->
             <div class="app-card" data-app="student">
                 <div class="app-header">
@@ -473,6 +537,13 @@
     <script>
         // APP配置信息
         const appConfigs = {
+            'admin-web': {
+                name: '统一后台管理系统',
+                desc: '桌面端Web管理平台',
+                url: 'admin-web/index.html',
+                color: '#1F2937',
+                isDesktop: true
+            },
             student: {
                 name: '学员APP',
                 desc: '专为住院医师设计的学习管理平台',
@@ -513,6 +584,13 @@
                     const config = appConfigs[appType];
 
                     if (config) {
+                        // 检查是否为桌面端系统
+                        if (config.isDesktop) {
+                            // 直接在新窗口打开桌面端系统
+                            window.open(config.url, '_blank');
+                            return;
+                        }
+
                         // 更新设备信息
                         currentAppName.textContent = config.name;
                         currentAppDesc.textContent = config.desc;
