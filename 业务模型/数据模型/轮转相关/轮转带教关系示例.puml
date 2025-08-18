@@ -1,4 +1,4 @@
-@startuml 轮转带教关系业务示例
+@startuml
 
 
 title 学员张三的轮转带教关系示例
@@ -82,8 +82,6 @@ object "带教安排1" as assignment1 {
     assignment_id = "MA001"
     trainee_id = "T001"
     teacher_id = "T101"
-    department = "心内科"
-    assignment_month = "2024-01到2024-03"
     status = "已结束"
 }
 
@@ -91,8 +89,6 @@ object "带教安排2" as assignment2 {
     assignment_id = "MA002"
     trainee_id = "T001"
     teacher_id = "T102"
-    department = "呼吸科"
-    assignment_month = "2024-04到2024-06"
     status = "活跃"
 }
 
@@ -100,8 +96,6 @@ object "带教安排3" as assignment3 {
     assignment_id = "MA003"
     trainee_id = "T001"
     teacher_id = "T103"
-    department = "消化科"
-    assignment_month = "2024-07到2024-09"
     status = "计划中"
 }
 

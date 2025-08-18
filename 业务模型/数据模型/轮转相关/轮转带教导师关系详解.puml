@@ -1,4 +1,5 @@
-@startuml 轮转-学员-带教-导师关系详解
+@startuml
+title 轮转-学员-带教-导师关系详解
 
 
 ' === 核心实体定义 ===
@@ -57,15 +58,12 @@ class "带教安排" as mentorship_assignment {
     + assignment_id : string
     + trainee_id : string
     + teacher_id : string (带教老师ID)
-    + department : string (带教科室)
-    + assignment_month : string (YYYY-MM)
     + start_date : date
     + end_date : date
     + status : enum
     --
     <b>特点：</b>
     • 临时关系，按月安排
-    • 仅在特定科室有效
     • 学员轮转到某科室时才产生
     • 轮转结束后关系结束
 }

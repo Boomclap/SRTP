@@ -37,7 +37,7 @@ package "轮转与带教" #AliceBlue {
 
 package "考核管理" #LightBlue {
     
-    entity "考核\n(assessment)" as assessment {
+    entity "轮转考核\n(rotation_assessment)" as rotation_assessment {
         * assessment_id : string <<PK>>
         --
         plan_id : string <<FK, 关联轮转计划>>
@@ -47,8 +47,8 @@ package "考核管理" #LightBlue {
         overall_score : decimal
         status : enum <<草稿/已提交>>
     }
-    
-    entity "考核明细\n(assessment_detail)" as assessment_detail {
+
+    entity "轮转考核明细\n(rotation_assessment_detail)" as rotation_assessment_detail {
         * detail_id : string <<PK>>
         --
         assessment_id : string <<FK>>
@@ -56,7 +56,27 @@ package "考核管理" #LightBlue {
         score : decimal
         comment : text
     }
-    
+
+    entity "年度考核\n(annual_assessment)" as annual_assessment {
+        * annual_assessment_id : string <<PK>>
+        --
+        trainee_id : string <<FK, 关联学员>>
+        assessment_year : int <<考核年度>>
+        assessor_id : string <<FK, 考核人ID>>
+        submission_date : datetime
+        overall_score : decimal
+        status : enum <<草稿/已提交>>
+    }
+
+    entity "年度考核明细\n(annual_assessment_detail)" as annual_assessment_detail {
+        * detail_id : string <<PK>>
+        --
+        annual_assessment_id : string <<FK>>
+        item_id : string <<FK, 关联评估项>>
+        score : decimal
+        comment : text
+    }
+
     entity "评估项模板\n(assessment_item_template)" as assessment_item_template {
         * item_id : string <<PK>>
         --
@@ -68,9 +88,14 @@ package "考核管理" #LightBlue {
 }
 
 ' --- 关系定义 ---
+' 轮转相关
 rotation_plan ||--o{ mentorship_assignment : "包含"
-rotation_plan ||--o{ assessment : "产生"
-assessment ||--o{ assessment_detail : "包含"
-assessment_detail }o--|| assessment_item_template : "使用模板"
+rotation_plan ||--o{ rotation_assessment : "产生"
+rotation_assessment ||--o{ rotation_assessment_detail : "包含"
+rotation_assessment_detail }o--|| assessment_item_template : "使用模板"
+
+' 年度考核相关
+annual_assessment ||--o{ annual_assessment_detail : "包含"
+annual_assessment_detail }o--|| assessment_item_template : "使用模板"
 
 @enduml
