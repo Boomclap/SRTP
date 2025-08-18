@@ -1,0 +1,76 @@
+@startuml 考核轮转实体关系图
+
+' ===================================================================
+' 规培考核与轮转管理数据模型（简化版）
+' 
+' 核心逻辑：
+' 1. 轮转计划(rotation_plan)定义学员的轮转科室与时间，不包含带教老师。
+' 2. 带教安排(mentorship_assignment)记录在轮转期间，具体由哪位老师带教。
+' 3. 一个轮转计划可对应多个带教安排（例如，每月更换老师）。
+' 4. 考核(assessment)与轮转计划关联，并记录下最终评分的老师。
+' ===================================================================
+
+package "轮转与带教" #AliceBlue {
+    
+    entity "轮转计划\n(rotation_plan)" as rotation_plan {
+        * plan_id : string <<PK>>
+        --
+        trainee_id : string <<FK>>
+        department_id : string <<FK>>
+        start_date : date
+        end_date : date
+        status : enum
+    }
+
+    entity "带教安排\n(mentorship_assignment)" as mentorship_assignment {
+        * assignment_id : string <<PK>>
+        --
+        plan_id : string <<FK>>
+        teacher_id : string <<FK>>
+        start_date : date
+        end_date : date
+        --
+        <b>说明：</b>
+        记录某段时间内的具体带教老师
+    }
+}
+
+package "考核管理" #LightBlue {
+    
+    entity "考核\n(assessment)" as assessment {
+        * assessment_id : string <<PK>>
+        --
+        plan_id : string <<FK, 关联轮转计划>>
+        assessor_teacher_id : string <<FK, 评分教师ID>>
+        assessment_type : enum <<考核类型：日常/出科>>
+        submission_date : datetime
+        overall_score : decimal
+        status : enum <<草稿/已提交>>
+    }
+    
+    entity "考核明细\n(assessment_detail)" as assessment_detail {
+        * detail_id : string <<PK>>
+        --
+        assessment_id : string <<FK>>
+        item_id : string <<FK, 关联评估项>>
+        score : decimal
+        comment : text
+    }
+    
+    entity "评估项模板\n(assessment_item_template)" as assessment_item_template {
+        * item_id : string <<PK>>
+        --
+        item_name : string
+        item_description : text
+        max_score : int
+        category : string
+    }
+}
+
+' --- 关系定义 ---
+rotation_plan ||--o{ mentorship_assignment : "包含"
+rotation_plan ||--o{ assessment : "产生"
+assessment ||--o{ assessment_detail : "包含"
+assessment_detail }o--|| assessment_item_template : "使用模板"
+
+@enduml

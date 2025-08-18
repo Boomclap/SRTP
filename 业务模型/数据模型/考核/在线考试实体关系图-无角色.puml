@@ -181,6 +181,10 @@ package "题库系统(独立)" #LightBlue {
         exam_verification_code : string <<考试验证码>>
         can_view_score : boolean <<是否可查看成绩>>
         can_view_paper : boolean <<是否可查看试卷>>
+        can_view_answer_analysis : boolean <<是否可查看答案解析>>
+        score_release_time : datetime <<成绩发布时间>>
+        paper_release_time : datetime <<试卷查看开放时间>>
+        view_permission_scope : enum <<查看权限范围：个人/科室/全部>>
         anti_cheating_settings : json <<防作弊设置配置>>
         screen_lock_settings : json <<锁屏设置配置>>
         --
