@@ -1,0 +1,90 @@
+@startuml 轮转带教关系动态变化时序图
+
+
+title 学员轮转过程中的带教关系变化
+
+actor "科室管理员" as admin
+participant "学员张三" as trainee
+participant "导师李教授" as mentor
+participant "心内科王医生" as teacher1
+participant "呼吸科赵医生" as teacher2
+participant "系统" as system
+
+== 初始阶段：建立导师关系 ==
+admin -> system: 分配导师李教授给学员张三
+activate system
+system -> mentor: 通知导师关系建立
+system -> trainee: 通知导师分配
+note right: 导师关系建立，持续整个培训周期
+deactivate system
+
+== 第一轮转：心内科（2024年1-3月） ==
+admin -> system: 制定张三的轮转计划（心内科）
+activate system
+system -> system: 创建轮转计划记录
+system -> admin: 轮转计划创建成功
+deactivate system
+
+admin -> system: 安排王医生带教张三（1月）
+activate system
+system -> system: 创建带教安排记录
+system -> teacher1: 通知带教安排
+system -> trainee: 通知带教老师信息
+note right: 临时带教关系建立
+deactivate system
+
+trainee -> teacher1: 日常学习和考核
+teacher1 -> system: 录入张三的日常考核成绩
+mentor -> system: 查看张三在心内科的表现
+
+note over trainee, teacher1: 心内科轮转期间（1-3月）\n王医生负责日常带教
+
+== 轮转结束：心内科 ==
+system -> system: 轮转计划状态更新为"已完成"
+system -> system: 带教安排状态更新为"已结束"
+note right: 带教关系结束，但导师关系继续
+
+== 第二轮转：呼吸科（2024年4-6月） ==
+admin -> system: 安排赵医生带教张三（4月）
+activate system
+system -> system: 创建新的带教安排记录
+system -> teacher2: 通知新的带教安排
+system -> trainee: 通知新的带教老师
+note right: 新的临时带教关系建立
+deactivate system
+
+trainee -> teacher2: 开始在呼吸科学习
+teacher2 -> system: 录入张三的日常考核成绩
+mentor -> system: 查看张三在呼吸科的表现
+
+note over trainee, teacher2: 呼吸科轮转期间（4-6月）\n赵医生负责日常带教
+
+== 权限验证示例 ==
+teacher1 -> system: 尝试查看张三当前信息
+system --> teacher1: 只能查看心内科期间的历史记录
+note right: 王医生只能看历史带教记录
+
+teacher2 -> system: 查看张三当前信息
+system --> teacher2: 可以查看呼吸科期间的所有信息
+note right: 赵医生可以看当前带教信息
+
+mentor -> system: 查看张三完整信息
+system --> mentor: 可以查看所有轮转期间的信息
+note right: 导师可以看完整培训记录
+
+== 交流记录审核 ==
+trainee -> system: 提交与导师的交流记录
+system -> mentor: 发送审核通知
+mentor -> system: 审核交流记录
+note right: 交流记录只能由导师审核\n不是带教老师的职责
+
+== 关系总结 ==
+note over admin, system
+<b>关系特点总结：</b>
+1. 导师关系：长期稳定，跨科室指导
+2. 带教关系：临时性，仅在轮转期间有效
+3. 权限控制：基于关系类型和时间范围
+4. 数据访问：导师>当前带教>历史带教
+end note
+
+@enduml

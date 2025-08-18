@@ -1,0 +1,159 @@
+@startuml 轮转带教关系业务示例
+
+
+title 学员张三的轮转带教关系示例
+
+' === 学员基本信息 ===
+object "学员：张三" as trainee_zhang {
+    trainee_id = "T001"
+    name = "张三"
+    department = "内科" (所属科室)
+    status = "在培"
+}
+
+' === 导师关系（长期稳定） ===
+object "导师：李教授" as mentor_li {
+    teacher_id = "M001"
+    name = "李教授"
+    department = "内科"
+    has_mentor_qualification = true
+}
+
+object "导师学员关系" as mentor_rel {
+    relationship_id = "MR001"
+    mentor_id = "M001"
+    trainee_id = "T001"
+    assignment_date = "2024-01-01"
+    status = "活跃"
+}
+
+' === 轮转计划 ===
+object "轮转计划1：心内科" as rotation1 {
+    plan_id = "RP001"
+    trainee_id = "T001"
+    department = "心内科"
+    start_date = "2024-01-01"
+    end_date = "2024-03-31"
+    plan_status = "已完成"
+}
+
+object "轮转计划2：呼吸科" as rotation2 {
+    plan_id = "RP002"
+    trainee_id = "T001"
+    department = "呼吸科"
+    start_date = "2024-04-01"
+    end_date = "2024-06-30"
+    plan_status = "进行中"
+}
+
+object "轮转计划3：消化科" as rotation3 {
+    plan_id = "RP003"
+    trainee_id = "T001"
+    department = "消化科"
+    start_date = "2024-07-01"
+    end_date = "2024-09-30"
+    plan_status = "计划中"
+}
+
+' === 带教老师 ===
+object "带教老师：王医生" as teacher_wang {
+    teacher_id = "T101"
+    name = "王医生"
+    department = "心内科"
+    teaching_position = "带教老师"
+}
+
+object "带教老师：赵医生" as teacher_zhao {
+    teacher_id = "T102"
+    name = "赵医生"
+    department = "呼吸科"
+    teaching_position = "带教老师"
+}
+
+object "带教老师：陈医生" as teacher_chen {
+    teacher_id = "T103"
+    name = "陈医生"
+    department = "消化科"
+    teaching_position = "带教老师"
+}
+
+' === 带教安排 ===
+object "带教安排1" as assignment1 {
+    assignment_id = "MA001"
+    trainee_id = "T001"
+    teacher_id = "T101"
+    department = "心内科"
+    assignment_month = "2024-01到2024-03"
+    status = "已结束"
+}
+
+object "带教安排2" as assignment2 {
+    assignment_id = "MA002"
+    trainee_id = "T001"
+    teacher_id = "T102"
+    department = "呼吸科"
+    assignment_month = "2024-04到2024-06"
+    status = "活跃"
+}
+
+object "带教安排3" as assignment3 {
+    assignment_id = "MA003"
+    trainee_id = "T001"
+    teacher_id = "T103"
+    department = "消化科"
+    assignment_month = "2024-07到2024-09"
+    status = "计划中"
+}
+
+' === 关系连线 ===
+trainee_zhang ||--|| mentor_rel : "固定导师关系"
+mentor_li ||--|| mentor_rel
+
+trainee_zhang ||--|| rotation1
+trainee_zhang ||--|| rotation2
+trainee_zhang ||--|| rotation3
+
+rotation1 ||--|| assignment1 : "轮转期间的带教"
+rotation2 ||--|| assignment2
+rotation3 ||--|| assignment3
+
+teacher_wang ||--|| assignment1
+teacher_zhao ||--|| assignment2
+teacher_chen ||--|| assignment3
+
+' === 业务说明 ===
+note as N1
+<b>导师李教授的职责：</b>
+• 全程指导张三的培训
+• 审核张三的交流记录
+• 查看张三在各科室的表现
+• 指导张三的职业发展
+• 关系持续整个培训周期
+end note
+
+note as N2
+<b>带教老师的职责：</b>
+• 王医生：在心内科期间带教张三（1-3月）
+• 赵医生：在呼吸科期间带教张三（4-6月）
+• 陈医生：在消化科期间带教张三（7-9月）
+• 负责日常教学活动和考核评分
+• 关系仅在轮转期间有效
+end note
+
+note as N3
+<b>权限说明：</b>
+• 导师李教授：能看到张三的完整轮转计划和所有成绩
+• 带教老师王医生：只能看到张三在心内科期间的信息
+• 带教老师赵医生：只能看到张三在呼吸科期间的信息
+• 科室管理员：能管理本科室的轮转安排和带教分配
+end note
+
+note as N4
+<b>数据访问示例：</b>
+• 张三查看：自己的完整轮转计划、所有成绩、交流记录
+• 李教授查看：张三的所有信息（作为导师）
+• 王医生查看：张三在心内科的信息（作为曾经的带教老师）
+• 赵医生查看：张三在呼吸科的信息（作为当前的带教老师）
+end note
+
+@enduml

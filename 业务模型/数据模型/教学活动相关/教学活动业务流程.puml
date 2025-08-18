@@ -1,0 +1,125 @@
+@startuml 教学活动完整业务流程
+
+
+title 教学活动完整业务流程
+
+actor "科室管理员" as admin
+participant "教学计划系统" as plan_system
+actor "带教老师" as teacher
+participant "教学活动系统" as activity_system
+actor "学员" as trainee
+participant "资料审核系统" as review_system
+
+== 阶段0：基础数据配置 ==
+admin -> activity_system: 管理教学评价模板
+activate activity_system
+note right: 配置不同活动类型对应的评价问题
+activity_system -> activity_system: 创建/更新评价模板
+activity_system --> admin: 操作成功
+deactivate activity_system
+
+== 阶段1：计划制定与任务指派 ==
+admin -> plan_system: 制定月度教学计划
+activate plan_system
+plan_system -> plan_system: 创建教学计划记录
+plan_system --> admin: 计划创建成功
+deactivate plan_system
+
+admin -> teacher: 指派月度教学任务
+note right: 基于教学计划，指派具体任务给带教老师
+
+teacher -> activity_system: 查看教学任务详情
+activate activity_system
+activity_system --> teacher: 显示任务内容和要求
+deactivate activity_system
+
+== 阶段2：教学活动准备 ==
+teacher -> teacher: 准备教学资料和教案
+note right: 可选择使用AI教学助手辅助
+
+teacher -> activity_system: 创建具体教学活动
+activate activity_system
+activity_system -> activity_system: 创建教学活动记录
+activity_system --> teacher: 活动创建成功
+deactivate activity_system
+
+== 阶段3：活动通知与确认 ==
+teacher -> trainee: 发送教学活动通知
+note right: 通知内容：教学类型、日期、主题、地点
+
+trainee -> teacher: 确认收到通知
+note right: 学员确认参与意向
+
+opt 活动变更
+    teacher -> trainee: 发送活动修改/取消通知
+    note right: 如有时间、地点等变更
+end
+
+== 阶段4：活动执行 ==
+teacher -> activity_system: 在现场发起签到
+activate activity_system
+activity_system -> trainee: 推送签到通知
+trainee -> activity_system: 完成签到确认
+activity_system -> activity_system: 记录参与状态
+activity_system --> teacher: 签到统计
+deactivate activity_system
+
+teacher -> trainee: 开始教学活动
+note over teacher, trainee: 进行小讲课/教学查房/病例讨论
+
+== 阶段5：活动后评价与资料提交 ==
+activity_system -> trainee: 自动推送评价通知
+note right: 活动结束后1小时自动触发
+activate activity_system
+activity_system -> activity_system: 根据活动类型加载评价模板
+activity_system --> trainee: 显示结构化评价表单
+deactivate activity_system
+
+trainee -> activity_system: 提交结构化评价
+activate activity_system
+activity_system -> activity_system: 保存评价结果
+activity_system -> teacher: 推送学员评价完成通知
+deactivate activity_system
+
+activity_system -> teacher: 推送资料提交通知
+teacher -> activity_system: 上传教学活动资料
+activate activity_system
+activity_system -> activity_system: 保存教学资料
+activity_system -> admin: 推送资料审核通知
+deactivate activity_system
+
+== 阶段6：资料审核与归档 ==
+admin -> review_system: 审核教学活动资料
+activate review_system
+
+alt 审核通过
+    review_system -> review_system: 标记资料为"审核通过"
+    review_system -> admin: 归档教学活动记录
+    review_system -> teacher: 通知审核通过
+else 审核不通过
+    review_system -> teacher: 通知审核不通过并说明原因
+    teacher -> teacher: 根据反馈修改资料
+    teacher -> review_system: 重新提交修改后资料
+    note right: 循环直到审核通过
+end
+
+deactivate review_system
+
+== 数据统计与分析 ==
+admin -> activity_system: 查看教学活动统计
+activate activity_system
+activity_system --> admin: 提供活动统计报告
+note right: 包括参与率、结构化评价结果分析、完成情况等
+deactivate activity_system
+
+teacher -> activity_system: 查看个人教学工作量
+activate activity_system
+activity_system --> teacher: 提供个人教学统计
+deactivate activity_system
+
+trainee -> activity_system: 查看个人参与记录
+activate activity_system
+activity_system --> trainee: 提供个人参与历史
+deactivate activity_system
+
+@enduml

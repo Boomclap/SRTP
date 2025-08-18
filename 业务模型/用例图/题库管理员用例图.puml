@@ -27,7 +27,7 @@ UC_Bank ..> (导入题库)
 ' --- 考试管理模块分解 ---
 usecase "成绩管理" as UC_Score
 UC_Exam ..> (智能组卷) 
-UC_Exam ..> (审核推送试卷)
+UC_Exam ..> (审核推送试卷，选择指定的组织科室推送)
 UC_Exam ..> (管理组织)
 UC_Exam ..> (查看试卷)
 UC_Exam ..> (设置考务)

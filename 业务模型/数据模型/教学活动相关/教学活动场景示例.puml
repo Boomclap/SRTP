@@ -1,0 +1,256 @@
+@startuml 教学活动具体场景示例
+
+title 内科2024年3月教学活动示例
+
+' === 科室管理员制定计划 ===
+object "科室管理员：张主任" as admin {
+    admin_id = "A001"
+    name = "张主任"
+    department = "内科"
+}
+
+object "月度教学计划" as plan {
+    plan_id = "TP202403"
+    department = "内科"
+    plan_type = "月度计划"
+    plan_year = 2024
+    plan_month = 3
+    status = "已发布"
+}
+
+' === 带教老师和教学活动 ===
+object "带教老师：李医生" as teacher1 {
+    teacher_id = "T001"
+    name = "李医生"
+    department = "内科"
+    teaching_position = "带教老师"
+}
+
+object "带教老师：王医生" as teacher2 {
+    teacher_id = "T002"
+    name = "王医生"
+    department = "内科"
+    teaching_position = "带教老师"
+}
+
+object "教学活动1：心血管疾病小讲课" as activity1 {
+    activity_id = "TA001"
+    plan_id = "TP202403"
+    teacher_id = "T001"
+    activity_type = "小讲课"
+    title = "急性心肌梗死的诊断与治疗"
+    scheduled_date = "2024-03-15 14:00"
+    location = "内科示教室"
+    status = "已完成"
+}
+
+object "教学活动2：病例讨论" as activity2 {
+    activity_id = "TA002"
+    plan_id = "TP202403"
+    teacher_id = "T002"
+    activity_type = "病例讨论"
+    title = "复杂糖尿病病例分析"
+    scheduled_date = "2024-03-22 09:00"
+    location = "内科会议室"
+    status = "已完成"
+}
+
+' === 学员参与情况 ===
+object "学员：张三" as trainee1 {
+    trainee_id = "S001"
+    name = "张三"
+    department = "内科"
+    status = "在培"
+}
+
+object "学员：李四" as trainee2 {
+    trainee_id = "S002"
+    name = "李四"
+    department = "内科"
+    status = "在培"
+}
+
+object "学员：王五" as trainee3 {
+    trainee_id = "S003"
+    name = "王五"
+    department = "内科"
+    status = "在培"
+}
+
+' === 参与记录 ===
+object "参与记录_活动1_张三" as p1 {
+    participation_id = "P001"
+    activity_id = "TA001"
+    trainee_id = "S001"
+    attendance_status = "已签到"
+    evaluation_status = "待评价"
+}
+
+object "参与记录_活动1_李四" as p2 {
+    participation_id = "P002"
+    activity_id = "TA001"
+    trainee_id = "S002"
+    attendance_status = "已签到"
+    evaluation_status = "已评价"
+}
+
+object "参与记录_活动1_王五" as p3 {
+    participation_id = "P003"
+    activity_id = "TA001"
+    trainee_id = "S003"
+    attendance_status = "请假"
+    evaluation_status = "不适用"
+}
+
+object "参与记录_活动2_张三" as p4 {
+    participation_id = "P004"
+    activity_id = "TA002"
+    trainee_id = "S001"
+    attendance_status = "已签到"
+    evaluation_status = "已评价"
+}
+
+' === 教学评价模板与问题 ===
+object "评价模板_小讲课" as template1 {
+    template_id = "TPL01"
+    template_name = "小讲课与病例讨论评价模板"
+    activity_type = "通用"
+}
+
+object "问题1_内容评价" as q1 {
+    question_id = "Q01"
+    template_id = "TPL01"
+    question_text = "教学内容实用性"
+    question_type = "单选"
+    options = "['1分','2分','3分','4分','5分']"
+}
+
+object "问题2_开放建议" as q2 {
+    question_id = "Q02"
+    template_id = "TPL01"
+    question_text = "您对本次教学有何建议？"
+    question_type = "文本"
+}
+
+' === 评价结果 ===
+object "评价结果_李四_问题1" as r1 {
+    result_id = "R001"
+    participation_id = "P002"
+    question_id = "Q01"
+    answer_content = "5分"
+}
+
+object "评价结果_李四_问题2" as r2 {
+    result_id = "R002"
+    participation_id = "P002"
+    question_id = "Q02"
+    answer_content = "讲课内容丰富，PPT制作精美。"
+}
+
+object "评价结果_张三_问题1" as r3 {
+    result_id = "R003"
+    participation_id = "P004"
+    question_id = "Q01"
+    answer_content = "4分"
+}
+
+object "评价结果_张三_问题2" as r4 {
+    result_id = "R004"
+    participation_id = "P004"
+    question_id = "Q02"
+    answer_content = "病例讨论很有启发，学会了多角度分析问题。"
+}
+
+' === 教学资料 ===
+object "教学资料1" as material1 {
+    material_id = "M001"
+    activity_id = "TA001"
+    teacher_id = "T001"
+    material_type = "课件"
+    file_path = "/files/心肌梗死课件.pptx"
+    review_status = "审核通过"
+    review_comments = "内容详实，图表清晰"
+}
+
+object "教学资料2" as material2 {
+    material_id = "M002"
+    activity_id = "TA002"
+    teacher_id = "T002"
+    material_type = "病例资料"
+    file_path = "/files/糖尿病病例.pdf"
+    review_status = "审核通过"
+    review_comments = "病例典型，分析透彻"
+}
+
+' === 关系连线 ===
+' 计划与活动
+admin -- plan : "制定"
+plan -- activity1 : "包含"
+plan -- activity2 : "包含"
+teacher1 -- activity1 : "组织"
+teacher2 -- activity2 : "组织"
+
+' 活动与参与
+activity1 -- p1
+activity1 -- p2
+activity1 -- p3
+activity2 -- p4
+trainee1 -- p1
+trainee2 -- p2
+trainee3 -- p3
+trainee1 -- p4
+
+' 活动与资料
+activity1 -- material1 : "产生"
+activity2 -- material2 : "产生"
+
+' 评价模板与活动
+activity1 ..> template1 : "使用"
+activity2 ..> template1 : "使用"
+template1 -- q1
+template1 -- q2
+
+' 参与记录与评价结果
+p2 -- r1
+p2 -- r2
+p4 -- r3
+p4 -- r4
+
+' === 业务说明 ===
+note as N1
+<b>张主任（科室管理员）的工作流程：</b>
+1. 制定2024年3月内科教学计划
+2. 指派李医生负责心血管疾病小讲课
+3. 指派王医生负责糖尿病病例讨论
+4. 审核教学活动资料并给出评价
+5. 查看教学活动统计和学员参与情况
+end note
+
+note as N2
+<b>李医生（带教老师）的工作流程：</b>
+1. 接收教学任务：心血管疾病小讲课
+2. 准备教学内容和PPT课件
+3. 通知学员参与活动
+4. 现场组织教学和签到管理
+5. 上传教学资料供审核
+6. 查看学员评价和反思
+end note
+
+note as N3
+<b>张三（学员）的参与情况：</b>
+1. 收到两次教学活动通知
+2. 按时参与并完成签到
+3. 认真听讲并做笔记
+4. 根据评价模板提交结构化评价
+5. 查看个人参与记录
+end note
+
+note as N4
+<b>数据统计结果：</b>
+• 活动1参与率：66.7%（2/3人参与）
+• 活动2参与率：33.3%（1/3人参与）
+• 结构化评价提交率：66.7%
+• 可按评价问题进行数据分析
+end note
+
+@enduml

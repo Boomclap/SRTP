@@ -1,0 +1,140 @@
+@startuml 住院医师规范化培训管理系统-核心实体关系图
+
+
+' === 核心用户实体 ===
+class "学员档案" as trainee {
+    + trainee_id : string
+    + name : string
+    + department : string
+    + status : enum
+}
+
+class "教师档案" as teacher {
+    + teacher_id : string
+    + name : string
+    + teaching_position : enum
+    + has_mentor_qualification : boolean
+}
+
+class "科室管理员" as admin {
+    + admin_id : string
+    + name : string
+    + department : string
+}
+
+' === 核心业务实体 ===
+class "轮转计划" as rotation {
+    + plan_id : string
+    + department : string
+    + start_date : date
+    + end_date : date
+}
+
+class "带教安排" as mentorship {
+    + assignment_id : string
+    + department : string
+    + assignment_month : string
+}
+
+class "导师学员关系" as mentor_rel {
+    + relationship_id : string
+    + assignment_date : date
+    + status : enum
+}
+
+class "教学活动" as activity {
+    + activity_id : string
+    + activity_type : enum
+    + title : string
+    + scheduled_date : datetime
+}
+
+class "教学活动参与" as participation {
+    + participation_id : string
+    + attendance_status : enum
+    + evaluation_score : int
+}
+
+class "日常考核成绩" as assessment {
+    + assessment_id : string
+    + assessment_type : enum
+    + score : float
+    + assessment_date : date
+}
+
+class "考试成绩记录" as exam_score {
+    + score_id : string
+    + exam_type : enum
+    + score : float
+    + ranking : int
+}
+
+class "交流记录" as communication {
+    + record_id : string
+    + communication_date : date
+    + review_status : enum
+}
+
+class "学员成果" as trainee_achievement {
+    + 教学论文
+    + 教学课题
+    + 个人奖项
+    + 参会记录
+}
+
+class "教师业绩" as teacher_achievement {
+    + 教学论文
+    + 教学课题
+    + 教学奖项
+    + 教学课程
+}
+
+' === 关系定义 ===
+
+' 用户核心关系
+trainee ||--o{ rotation : "学员轮转计划"
+trainee ||--o{ mentorship : "带教安排"
+teacher ||--o{ mentorship : "带教老师"
+
+trainee ||--|| mentor_rel : "导师指导"
+teacher ||--o{ mentor_rel : "导师关系"
+
+' 教学活动关系
+teacher ||--o{ activity : "组织教学"
+trainee ||--o{ participation : "参与活动"
+activity ||--o{ participation : "活动参与"
+
+' 考核关系
+trainee ||--o{ assessment : "日常考核"
+teacher ||--o{ assessment : "考核评分"
+trainee ||--o{ exam_score : "考试成绩"
+
+' 交流记录关系
+trainee ||--o{ communication : "提交记录"
+teacher ||--o{ communication : "审核记录"
+
+' 成果关系
+trainee ||--|| trainee_achievement : "学员成果"
+teacher ||--|| teacher_achievement : "教师业绩"
+
+' 管理关系
+admin ||--o{ rotation : "制定轮转计划"
+admin ||--o{ activity : "管理教学活动"
+admin ||--o{ mentorship : "安排带教"
+
+' === 关系说明 ===
+note top of trainee : 学员是系统的核心用户\n参与轮转、教学、考核等活动
+
+note top of teacher : 教师承担带教和导师职责\n可以是带教老师或导师
+
+note right of rotation : 轮转计划决定学员的\n科室轮转安排
+
+note right of mentorship : 带教安排是按月进行的\n临时师生关系
+
+note right of mentor_rel : 导师关系是长期的\n指导关系
+
+note bottom of assessment : 日常考核由带教老师\n对当前带教学员进行
+
+note bottom of communication : 交流记录需要导师\n审核通过
+
+@enduml

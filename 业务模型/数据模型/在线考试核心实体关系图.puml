@@ -1,0 +1,168 @@
+@startuml 在线模拟考试-核心实体关系图
+
+
+' === 在线考试核心实体 ===
+package "在线考试系统" #LightBlue {
+    entity "模拟考试试卷\n(mock_exam_paper)" as exam_paper {
+        * paper_id : string
+        --
+        paper_name : string
+        subject : string
+        total_questions : int
+        total_score : int
+        time_limit : int
+        difficulty_level : enum
+        created_by : string
+        created_at : datetime
+        --
+        <b>说明：</b>
+        题库管理员智能组卷生成
+    }
+    
+    entity "考试安排\n(exam_schedule)" as exam_schedule {
+        * schedule_id : string
+        --
+        + paper_id : string
+        + dept_admin_id : string
+        exam_name : string
+        target_department : string
+        start_time : datetime
+        end_time : datetime
+        status : enum
+        --
+        <b>状态：</b>
+        待开始、进行中、已结束
+    }
+    
+    entity "考试权限\n(exam_permission)" as exam_permission {
+        * permission_id : string
+        --
+        + schedule_id : string
+        + trainee_id : string
+        permission_status : enum
+        assigned_at : datetime
+        --
+        <b>说明：</b>
+        科室管理员设置参考人员
+    }
+}
+
+' === 考试执行实体 ===
+package "考试执行" #F0F8FF {
+    entity "考试记录\n(exam_records)" as exam_records {
+        * record_id : string
+        --
+        + schedule_id : string
+        + trainee_id : string
+        start_time : datetime
+        submit_time : datetime
+        exam_duration : int
+        status : enum
+        --
+        <b>状态：</b>
+        未开始、进行中、已提交、已评分
+    }
+    
+    entity "考试成绩\n(exam_scores)" as exam_scores {
+        * score_id : string
+        --
+        + record_id : string
+        + trainee_id : string
+        total_score : float
+        correct_count : int
+        wrong_count : int
+        ranking : int
+        grade_level : enum
+        --
+        <b>等级：</b>
+        优秀、良好、及格、不及格
+    }
+}
+
+' === 成绩统计实体 ===
+package "成绩统计" #F5FFFA {
+    entity "成绩统计\n(score_statistics)" as score_statistics {
+        * stat_id : string
+        --
+        + schedule_id : string
+        department : string
+        total_participants : int
+        avg_score : float
+        pass_rate : float
+        excellent_rate : float
+        created_at : datetime
+        --
+        <b>说明：</b>
+        科室管理员查看的统计数据
+    }
+}
+
+' === 考试通知实体 ===
+package "考试通知" #FFF5EE {
+    entity "考试消息\n(exam_messages)" as messages {
+        * message_id : string
+        --
+        recipient_id : string
+        recipient_type : enum
+        message_type : enum
+        title : string
+        content : text
+        is_read : boolean
+        created_at : datetime
+        --
+        <b>消息类型：</b>
+        考试通知、成绩发布
+    }
+}
+
+' === 关系定义 ===
+
+' === 关系定义 ===
+
+' 考试流程关系
+exam_paper ||--|| exam_schedule : "基于试卷创建考试"
+exam_schedule ||--o{ exam_permission : "产生考试权限"
+exam_schedule ||--o{ exam_records : "产生考试记录"
+exam_records ||--|| exam_scores : "自动生成成绩"
+exam_schedule ||--|| score_statistics : "生成统计数据"
+exam_schedule ||--o{ messages : "生成考试通知"
+
+' === 实体说明 ===
+note right of exam_paper
+<b>试卷特点：</b>
+• 智能组卷自动生成
+• 包含题目数量和分值
+• 设置考试时长限制
+• 支持不同难度等级
+end note
+
+note right of exam_records
+<b>考试记录：</b>
+• 记录完整考试过程
+• 包含开始和提交时间
+• 跟踪考试状态变化
+• 关联学员和考试安排
+end note
+
+note right of exam_scores
+<b>成绩管理：</b>
+• 自动批改生成成绩
+• 计算正确率和排名
+• 支持等级评定
+• 提供详细分析
+end note
+
+' === 在线模拟考试流程 ===
+note as flow_note
+<b>在线模拟考试核心流程：</b>
+1. 题库管理员智能组卷生成试卷
+2. 推送试卷到指定科室
+3. 科室管理员设置参考学员
+4. 系统发送考试通知给学员
+5. 学员在线答题提交
+6. 系统自动批改生成成绩
+7. 学员查看个人成绩和排名
+8. 科室管理员查看统计数据
+end note
+
+@enduml

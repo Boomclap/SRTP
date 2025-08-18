@@ -1,0 +1,241 @@
+@startuml 住院医师规范化培训管理系统-业务模块实体关系图
+
+
+' === 用户管理模块 ===
+package "用户管理模块" #E8F4FD {
+    class "学员档案" as trainee {
+        trainee_id
+        name
+        department
+        status
+    }
+    
+    class "教师档案" as teacher {
+        teacher_id
+        name
+        teaching_position
+        has_mentor_qualification
+    }
+    
+    class "科室管理员" as admin {
+        admin_id
+        name
+        department
+    }
+    
+    class "学员成果记录" as trainee_records {
+        <<aggregate>>
+        + 教学论文
+        + 教学课题
+        + 个人奖项
+        + 参会记录
+    }
+    
+    class "教师业绩记录" as teacher_records {
+        <<aggregate>>
+        + 教学论文
+        + 教学课题
+        + 教学奖项
+        + 教学课程
+        + 工作量统计
+        + 教学评价
+    }
+    
+    trainee ||--|| trainee_records
+    teacher ||--|| teacher_records
+}
+
+' === 轮转管理模块 ===
+package "轮转管理模块" #FFFAF0 {
+    class "轮转计划" as rotation_plan {
+        plan_id
+        department
+        start_date
+        end_date
+        plan_status
+    }
+    
+    class "带教安排" as mentorship_assignment {
+        assignment_id
+        department
+        assignment_month
+        status
+    }
+    
+    class "导师学员关系" as mentor_trainee {
+        relationship_id
+        assignment_date
+        status
+    }
+    
+    rotation_plan ||--o{ mentorship_assignment : "轮转期间的带教安排"
+}
+
+' === 教学活动模块 ===
+package "教学活动模块" #F5FFFA {
+    class "教学计划" as teaching_plan {
+        plan_id
+        plan_type
+        plan_year
+        plan_month
+    }
+    
+    class "教学活动" as teaching_activity {
+        activity_id
+        activity_type
+        title
+        scheduled_date
+        status
+    }
+    
+    class "活动参与记录" as activity_participation {
+        participation_id
+        attendance_status
+        evaluation_score
+        reflection_content
+    }
+    
+    class "教学资料" as teaching_materials {
+        material_id
+        material_type
+        file_path
+        review_status
+    }
+    
+    teaching_plan ||--o{ teaching_activity
+    teaching_activity ||--o{ activity_participation
+    teaching_activity ||--o{ teaching_materials
+
+    class "教学评价模板" as evaluation_template {
+        template_id
+        template_name
+        activity_type
+    }
+
+    class "评价模板问题" as template_question {
+        question_id
+        question_text
+        question_type
+    }
+
+    class "教学活动评价结果" as evaluation_result {
+        result_id
+        answer_content
+    }
+
+    evaluation_template ||--o{ template_question
+    activity_participation ||--o{ evaluation_result
+    template_question ||--o{ evaluation_result
+}
+
+' === 考试考核模块 ===
+package "考试考核模块" #F0F8FF {
+    class "执业医师考试" as license_exam {
+        exam_id
+        overall_status
+        theory_score
+        skill_status
+    }
+    
+    class "结业考试" as graduation_exam {
+        exam_id
+        overall_passed
+        pass_score
+    }
+    
+    class "考试成绩记录" as exam_scores {
+        score_id
+        exam_type
+        score
+        ranking
+    }
+    
+    class "日常考核成绩" as daily_assessment {
+        assessment_id
+        assessment_type
+        score
+        assessment_date
+    }
+}
+
+' === 交流记录模块 ===
+package "交流记录模块" #FFF5EE {
+    class "交流记录" as communication_records {
+        record_id
+        communication_date
+        photo_path
+        record_content
+        review_status
+    }
+}
+
+' === 消息通知模块 ===
+package "消息通知模块" #F0F0F0 {
+    class "系统消息" as system_messages {
+        message_id
+        recipient_type
+        message_type
+        title
+        content
+        is_read
+    }
+}
+
+' === 跨模块关系 ===
+
+' 用户与轮转管理
+trainee ||--o{ rotation_plan : "学员轮转计划"
+trainee ||--o{ mentorship_assignment : "学员带教安排"
+teacher ||--o{ mentorship_assignment : "带教老师安排"
+trainee ||--|| mentor_trainee : "学员导师关系"
+teacher ||--o{ mentor_trainee : "导师指导关系"
+
+' 用户与教学活动
+teacher ||--o{ teaching_activity : "教师组织活动"
+trainee ||--o{ activity_participation : "学员参与活动"
+teacher ||--o{ teaching_materials : "教师上传资料"
+' 学员通过参与活动记录查看资料
+trainee --o{ activity_participation
+activity_participation ..> teaching_materials : "查看"
+
+' 用户与考试考核
+trainee ||--|| license_exam : "学员执业医师考试"
+trainee ||--|| graduation_exam : "学员结业考试"
+trainee ||--o{ exam_scores : "学员考试成绩"
+trainee ||--o{ daily_assessment : "学员日常考核"
+teacher ||--o{ daily_assessment : "教师考核评分"
+
+' 用户与交流记录
+trainee ||--o{ communication_records : "学员提交记录"
+teacher ||--o{ communication_records : "导师审核记录"
+
+' 管理员关系
+admin ||--o{ rotation_plan : "管理员制定轮转计划"
+admin ||--o{ teaching_plan : "管理员制定教学计划"
+admin ||--o{ system_messages : "管理员发送消息"
+
+' 消息通知关系
+trainee ||--o{ system_messages : "学员接收消息"
+teacher ||--o{ system_messages : "教师接收消息"
+
+' === 业务流程说明 ===
+note as N1
+<b>核心业务流程：</b>
+1. 科室管理员制定轮转计划和教学计划
+2. 系统根据轮转计划安排带教关系
+3. 教师组织教学活动，学员参与并评价
+4. 教师对学员进行日常考核
+5. 学员参加各类考试，系统记录成绩
+6. 学员与导师进行交流，导师审核记录
+7. 系统发送各类通知消息
+end note
+
+note as N2
+<b>权限控制：</b>
+- 学员：查看个人信息，参与活动，提交记录
+- 带教老师：管理当前带教学员，录入考核成绩
+- 导师：指导名下学员，审核交流记录
+- 科室管理员：管理本科室所有数据和流程
+end note
+
+@enduml

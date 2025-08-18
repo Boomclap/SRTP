@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>带教老师APP - 学员管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        :root {
+            --primary-color: #059669;
+            --primary-light: #10B981;
+            --primary-dark: #047857;
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .tab-inactive {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dasharray 0.35s;
+            transform: rotate(0deg);
+            transform-origin: 50% 50%;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+
+        .score-input {
+            transition: all 0.3s ease;
+        }
+
+        .score-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans theme-teacher">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <div class="bg-white border-b border-gray-200 px-5 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <button onclick="goBack()" class="text-gray-600 hover:text-gray-800">
+                    <i class="fas fa-arrow-left text-lg"></i>
+                </button>
+                <h1 class="text-xl font-bold text-gray-900">学员管理</h1>
+            </div>
+            <button onclick="showStatistics()" class="text-green-600 hover:text-green-700">
+                <i class="fas fa-chart-bar text-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Tab切换 -->
+    <div class="bg-white px-5 py-3 border-b border-gray-200">
+        <div class="flex space-x-2">
+            <button id="currentTab" onclick="switchTab('current')" 
+                    class="flex-1 py-2 px-4 rounded-lg text-sm font-medium tab-active">
+                当前学员
+            </button>
+            <button id="historyTab" onclick="switchTab('history')" 
+                    class="flex-1 py-2 px-4 rounded-lg text-sm font-medium tab-inactive">
+                历史学员
+            </button>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="px-5 py-6 pb-24">
+        <!-- 当前学员列表 -->
+        <div id="currentStudentsSection">
+            <div id="currentStudentsList" class="space-y-4">
+                <!-- 学员卡片会通过JavaScript动态加载 -->
+            </div>
+        </div>
+
+        <!-- 历史学员列表 -->
+        <div id="historyStudentsSection" class="hidden">
+            <div id="historyStudentsList" class="space-y-4">
+                <!-- 历史学员会通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 学员详情模态框 -->
+    <div id="studentDetailModal" class="modal">
+        <div class="modal-content w-full max-w-md mx-4">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-900">学员详情</h2>
+                    <button onclick="closeModal('studentDetailModal')" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                
+                <div id="studentDetailContent">
+                    <!-- 学员详情内容会通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成绩录入模态框 -->
+    <div id="gradeEntryModal" class="modal">
+        <div class="modal-content w-full max-w-lg mx-4">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-900">成绩录入</h2>
+                    <button onclick="closeModal('gradeEntryModal')" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                
+                <div id="gradeEntryContent">
+                    <!-- 成绩录入表单会通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成绩查看模态框 -->
+    <div id="gradeViewModal" class="modal">
+        <div class="modal-content w-full max-w-2xl mx-4">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-900">成绩查看</h2>
+                    <button onclick="closeModal('gradeViewModal')" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                
+                <div id="gradeViewContent">
+                    <!-- 成绩查看内容会通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 统计分析模态框 -->
+    <div id="statisticsModal" class="modal">
+        <div class="modal-content w-full max-w-3xl mx-4">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-900">考核统计分析</h2>
+                    <button onclick="closeModal('statisticsModal')" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+                
+                <div id="statisticsContent">
+                    <!-- 统计分析内容会通过JavaScript动态加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部Tab导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+        <div class="flex justify-around py-2">
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='index.html'">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs">首页</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='profile.html'">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-xs">档案</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-green-600">
+                <i class="fas fa-users text-lg mb-1"></i>
+                <span class="text-xs font-medium">学员</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='ai-assistant.html'">
+                <i class="fas fa-robot text-lg mb-1"></i>
+                <span class="text-xs">AI助手</span>
+            </button>
+        </div>
+        <div class="h-8"></div>
+    </nav>
+
+    <!-- 加载共享数据 -->
+    <script src="../shared/data/users.js"></script>
+    <script src="../shared/data/activities.js"></script>
+    <script src="../shared/data/assessments.js"></script>
+    <script src="../shared/utils/common.js"></script>
+    <script src="../shared/components/html-components.js"></script>
+   
+ <script>
+        // 全局变量
+        let currentTeacher = null;
+        let currentStudents = [];
+        let historyStudents = [];
+        let studentAssessments = [];
+        let currentTab = 'current';
+
+        // 初始化页面数据
+        document.addEventListener('DOMContentLoaded', function () {
+            loadTeacherData();
+            loadStudentData();
+            loadAssessmentData();
+            renderCurrentStudents();
+        });
+
+        // 加载教师数据
+        function loadTeacherData() {
+            if (window.usersData) {
+                currentTeacher = window.usersData.teachers[0]; // 李教授
+            }
+        }
+
+        // 加载学员数据
+        function loadStudentData() {
+            if (window.usersData && currentTeacher) {
+                // 当前学员
+                currentStudents = window.usersData.students.filter(student => 
+                    currentTeacher.currentStudents.includes(student.id)
+                );
+                
+                // 历史学员（模拟数据）
+                historyStudents = [
+                    {
+                        id: "student_003",
+                        name: "王小华",
+                        gender: "男",
+                        department: "心内科",
+                        phone: "137****2468",
+                        email: "wangxh@hospital.com",
+                        rotationPeriod: "2023年9月-11月",
+                        finalScore: 85,
+                        status: "completed"
+                    },
+                    {
+                        id: "student_004", 
+                        name: "刘小丽",
+                        gender: "女",
+                        department: "心内科",
+                        phone: "138****1357",
+                        email: "liuxl@hospital.com",
+                        rotationPeriod: "2023年6月-8月",
+                        finalScore: 88,
+                        status: "completed"
+                    }
+                ];
+            }
+        }
+
+        // 加载考核数据
+        function loadAssessmentData() {
+            if (window.assessmentsData) {
+                studentAssessments = window.assessmentsData.studentAssessments;
+            }
+        }
+
+        // Tab切换
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // 更新Tab样式
+            document.getElementById('currentTab').className = 
+                tab === 'current' ? 'flex-1 py-2 px-4 rounded-lg text-sm font-medium tab-active' : 
+                'flex-1 py-2 px-4 rounded-lg text-sm font-medium tab-inactive';
+            
+            document.getElementById('historyTab').className = 
+                tab === 'history' ? 'flex-1 py-2 px-4 rounded-lg text-sm font-medium tab-active' : 
+                'flex-1 py-2 px-4 rounded-lg text-sm font-medium tab-inactive';
+            
+            // 切换内容显示
+            if (tab === 'current') {
+                document.getElementById('currentStudentsSection').classList.remove('hidden');
+                document.getElementById('historyStudentsSection').classList.add('hidden');
+                renderCurrentStudents();
+            } else {
+                document.getElementById('currentStudentsSection').classList.add('hidden');
+                document.getElementById('historyStudentsSection').classList.remove('hidden');
+                renderHistoryStudents();
+            }
+        }
+
+        // 渲染当前学员列表
+        function renderCurrentStudents() {
+            const container = document.getElementById('currentStudentsList');
+            
+            if (currentStudents.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <i class="fas fa-user-plus text-4xl mb-4"></i>
+                        <p class="text-lg font-medium mb-2">暂无当前带教学员</p>
+                        <p class="text-sm">等待分配新的学员</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = currentStudents.map(student => {
+                const rotation = student.currentRotation;
+                const assessment = getStudentCurrentAssessment(student.id);
+                
+                return `
+                    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 card-hover">
+                        <!-- 学员基本信息 -->
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-green-600 text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900">${student.name}</h3>
+                                    <p class="text-sm text-gray-600">${student.gender} · ${student.department}</p>
+                                    <p class="text-xs text-gray-500">轮转期间：${rotation.startDate} - ${rotation.endDate}</p>
+                                </div>
+                            </div>
+                            <button onclick="viewStudentDetail('${student.id}')" 
+                                    class="text-green-600 hover:text-green-700">
+                                <i class="fas fa-info-circle text-lg"></i>
+                            </button>
+                        </div>
+
+                        <!-- 轮转进度 -->
+                        <div class="mb-4">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium text-gray-700">轮转进度</span>
+                                <span class="text-sm text-gray-600">${rotation.progress}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-green-600 h-2 rounded-full transition-all duration-500" 
+                                     style="width: ${rotation.progress}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- 考核信息 -->
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="text-center p-3 bg-blue-50 rounded-lg">
+                                <div class="text-lg font-bold text-blue-600">${assessment ? assessment.dailyScores.length : 0}</div>
+                                <div class="text-xs text-gray-600">日常考核</div>
+                            </div>
+                            <div class="text-center p-3 bg-orange-50 rounded-lg">
+                                <div class="text-lg font-bold text-orange-600">
+                                    ${assessment && assessment.departmentExitScore ? '已完成' : '待完成'}
+                                </div>
+                                <div class="text-xs text-gray-600">出科考核</div>
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="flex space-x-2">
+                            <button onclick="openGradeEntry('${student.id}')" 
+                                    class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-700 transition-colors">
+                                <i class="fas fa-edit mr-2"></i>成绩录入
+                            </button>
+                            <button onclick="viewGrades('${student.id}')" 
+                                    class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-chart-line mr-2"></i>查看成绩
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 渲染历史学员列表
+        function renderHistoryStudents() {
+            const container = document.getElementById('historyStudentsList');
+            
+            if (historyStudents.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-gray-500">
+                        <i class="fas fa-history text-4xl mb-4"></i>
+                        <p class="text-lg font-medium mb-2">暂无历史带教记录</p>
+                        <p class="text-sm">完成带教的学员记录将显示在这里</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = historyStudents.map(student => {
+                return `
+                    <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 card-hover">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-user text-gray-600 text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900">${student.name}</h3>
+                                    <p class="text-sm text-gray-600">${student.gender} · ${student.department}</p>
+                                    <p class="text-xs text-gray-500">轮转期间：${student.rotationPeriod}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-bold text-green-600">${student.finalScore}</div>
+                                <div class="text-xs text-gray-500">最终成绩</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                <i class="fas fa-check-circle mr-1"></i>
+                                已完成
+                            </span>
+                            <button onclick="viewGrades('${student.id}')" 
+                                    class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                查看详情 <i class="fas fa-chevron-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 获取学员当前考核记录
+        function getStudentCurrentAssessment(studentId) {
+            return studentAssessments.find(assessment => 
+                assessment.studentId === studentId && assessment.canEdit
+            );
+        }
+
+        // 查看学员详情
+        function viewStudentDetail(studentId) {
+            const student = [...currentStudents, ...historyStudents].find(s => s.id === studentId);
+            if (!student) return;
+
+            const content = `
+                <div class="space-y-4">
+                    <!-- 基本信息 -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-gray-900 mb-3">基本信息</h3>
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                            <div>
+                                <span class="text-gray-600">姓名：</span>
+                                <span class="font-medium">${student.name}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">性别：</span>
+                                <span class="font-medium">${student.gender}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">科室：</span>
+                                <span class="font-medium">${student.department}</span>
+                            </div>
+                            <div>
+                                <span class="text-gray-600">联系电话：</span>
+                                <span class="font-medium">${student.phone}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 轮转信息 -->
+                    ${student.currentRotation ? `
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-gray-900 mb-3">当前轮转</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">轮转科室：</span>
+                                <span class="font-medium">${student.currentRotation.department}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">轮转时间：</span>
+                                <span class="font-medium">${student.currentRotation.startDate} - ${student.currentRotation.endDate}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">进度：</span>
+                                <span class="font-medium">${student.currentRotation.progress}%</span>
+                            </div>
+                        </div>
+                    </div>
+                    ` : ''}
+
+                    <!-- 联系方式 -->
+                    <div class="flex space-x-2">
+                        <button onclick="callStudent('${student.phone}')" 
+                                class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-green-700">
+                            <i class="fas fa-phone mr-2"></i>拨打电话
+                        </button>
+                        <button onclick="emailStudent('${student.email}')" 
+                                class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg text-sm font-medium hover:bg-blue-700">
+                            <i class="fas fa-envelope mr-2"></i>发送邮件
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('studentDetailContent').innerHTML = content;
+            showModal('studentDetailModal');
+        }
+
+        // 打开成绩录入界面
+        function openGradeEntry(studentId) {
+            const student = currentStudents.find(s => s.id === studentId);
+            if (!student) return;
+
+            const assessment = getStudentCurrentAssessment(studentId);
+            
+            const content = `
+                <form onsubmit="submitGrade(event, '${studentId}')">
+                    <div class="space-y-4">
+                        <!-- 学员信息 -->
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h3 class="font-semibold text-gray-900 mb-2">学员信息</h3>
+                            <p class="text-sm text-gray-600">${student.name} · ${student.currentRotation.department}</p>
+                        </div>
+
+                        <!-- 考核类型选择 -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">考核类型</label>
+                            <select id="assessmentType" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                <option value="daily">日常考核</option>
+                                <option value="exit">出科考核</option>
+                            </select>
+                        </div>
+
+                        <!-- 日常考核表单 -->
+                        <div id="dailyAssessmentForm">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">考核类别</label>
+                                    <select id="dailyCategory" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                                        <option value="临床技能">临床技能</option>
+                                        <option value="理论知识">理论知识</option>
+                                        <option value="病历书写">病历书写</option>
+                                        <option value="工作态度">工作态度</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">成绩 (0-100分)</label>
+                                    <input type="number" id="dailyScore" min="0" max="100" 
+                                           class="w-full p-3 border border-gray-300 rounded-lg score-input" 
+                                           placeholder="请输入成绩">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">评价意见</label>
+                                    <textarea id="dailyComments" rows="3" 
+                                              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" 
+                                              placeholder="请输入评价意见"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 出科考核表单 -->
+                        <div id="exitAssessmentForm" class="hidden">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">理论考试 (40%权重)</label>
+                                    <input type="number" id="theoreticalScore" min="0" max="100" 
+                                           class="w-full p-3 border border-gray-300 rounded-lg score-input" 
+                                           placeholder="请输入理论考试成绩">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">实践操作 (40%权重)</label>
+                                    <input type="number" id="practicalScore" min="0" max="100" 
+                                           class="w-full p-3 border border-gray-300 rounded-lg score-input" 
+                                           placeholder="请输入实践操作成绩">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">工作态度 (20%权重)</label>
+                                    <input type="number" id="attitudeScore" min="0" max="100" 
+                                           class="w-full p-3 border border-gray-300 rounded-lg score-input" 
+                                           placeholder="请输入工作态度成绩">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">综合评价</label>
+                                    <textarea id="exitComments" rows="4" 
+                                              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" 
+                                              placeholder="请输入综合评价意见"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 提交按钮 -->
+                        <div class="flex space-x-3 pt-4">
+                            <button type="button" onclick="closeModal('gradeEntryModal')" 
+                                    class="flex-1 bg-gray-300 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-400">
+                                取消
+                            </button>
+                            <button type="submit" 
+                                    class="flex-1 bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700">
+                                提交成绩
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            `;
+
+            document.getElementById('gradeEntryContent').innerHTML = content;
+            
+            // 添加考核类型切换事件
+            document.getElementById('assessmentType').addEventListener('change', function() {
+                const type = this.value;
+                const dailyForm = document.getElementById('dailyAssessmentForm');
+                const exitForm = document.getElementById('exitAssessmentForm');
+                
+                if (type === 'daily') {
+                    dailyForm.classList.remove('hidden');
+                    exitForm.classList.add('hidden');
+                } else {
+                    dailyForm.classList.add('hidden');
+                    exitForm.classList.remove('hidden');
+                }
+            });
+
+            showModal('gradeEntryModal');
+        }
+
+        // 提交成绩
+        function submitGrade(event, studentId) {
+            event.preventDefault();
+            
+            const assessmentType = document.getElementById('assessmentType').value;
+            const student = currentStudents.find(s => s.id === studentId);
+            
+            if (assessmentType === 'daily') {
+                const category = document.getElementById('dailyCategory').value;
+                const score = document.getElementById('dailyScore').value;
+                const comments = document.getElementById('dailyComments').value;
+                
+                if (!score) {
+                    CommonUtils.showToast('请输入成绩', 'error');
+                    return;
+                }
+                
+                // 模拟提交日常考核成绩
+                CommonUtils.showToast(`${student.name}的${category}成绩已录入：${score}分`, 'success');
+                
+            } else {
+                const theoretical = document.getElementById('theoreticalScore').value;
+                const practical = document.getElementById('practicalScore').value;
+                const attitude = document.getElementById('attitudeScore').value;
+                const comments = document.getElementById('exitComments').value;
+                
+                if (!theoretical || !practical || !attitude) {
+                    CommonUtils.showToast('请填写完整的考核成绩', 'error');
+                    return;
+                }
+                
+                // 计算综合成绩
+                const finalScore = Math.round(theoretical * 0.4 + practical * 0.4 + attitude * 0.2);
+                
+                // 模拟提交出科考核成绩
+                CommonUtils.showToast(`${student.name}的出科考核成绩已录入：${finalScore}分`, 'success');
+            }
+            
+            closeModal('gradeEntryModal');
+            renderCurrentStudents(); // 刷新列表
+        }
+
+        // 查看成绩
+        function viewGrades(studentId) {
+            const student = [...currentStudents, ...historyStudents].find(s => s.id === studentId);
+            const assessments = studentAssessments.filter(a => a.studentId === studentId);
+            
+            if (!student) return;
+
+            let content = `
+                <div class="space-y-6">
+                    <!-- 学员信息 -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h3 class="font-semibold text-gray-900 mb-2">${student.name} - 成绩记录</h3>
+                        <p class="text-sm text-gray-600">${student.department || student.currentRotation?.department}</p>
+                    </div>
+            `;
+
+            if (assessments.length === 0) {
+                content += `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-chart-line text-3xl mb-3"></i>
+                        <p>暂无成绩记录</p>
+                    </div>
+                `;
+            } else {
+                assessments.forEach((assessment, index) => {
+                    content += `
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="font-semibold text-gray-900">
+                                    ${assessment.department} - ${assessment.rotationPeriod}
+                                    ${assessment.rotationNumber > 1 ? `(第${assessment.rotationNumber}次)` : ''}
+                                </h4>
+                                ${assessment.canEdit ? `
+                                    <button onclick="editAssessment('${assessment.id}')" 
+                                            class="text-blue-600 hover:text-blue-700 text-sm">
+                                        <i class="fas fa-edit mr-1"></i>修改
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <!-- 日常考核成绩 -->
+                            <div class="mb-4">
+                                <h5 class="font-medium text-gray-800 mb-2">日常考核成绩</h5>
+                                <div class="space-y-2">
+                                    ${assessment.dailyScores.map(score => `
+                                        <div class="flex items-center justify-between p-2 bg-gray-50 rounded">
+                                            <div>
+                                                <span class="font-medium">${score.category}</span>
+                                                <span class="text-sm text-gray-500 ml-2">${score.date}</span>
+                                            </div>
+                                            <div class="text-right">
+                                                <span class="font-bold text-blue-600">${score.score}分</span>
+                                                ${score.comments ? `<p class="text-xs text-gray-500 mt-1">${score.comments}</p>` : ''}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- 出科考核成绩 -->
+                            ${assessment.departmentExitScore ? `
+                                <div class="bg-green-50 rounded-lg p-3">
+                                    <h5 class="font-medium text-gray-800 mb-2">出科考核成绩</h5>
+                                    <div class="grid grid-cols-2 gap-4 mb-3">
+                                        <div class="text-center">
+                                            <div class="text-2xl font-bold text-green-600">${assessment.departmentExitScore.score}</div>
+                                            <div class="text-sm text-gray-600">综合成绩</div>
+                                        </div>
+                                        <div class="space-y-1 text-sm">
+                                            <div class="flex justify-between">
+                                                <span>理论考试:</span>
+                                                <span class="font-medium">${assessment.departmentExitScore.components.theoretical.score}分</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span>实践操作:</span>
+                                                <span class="font-medium">${assessment.departmentExitScore.components.practical.score}分</span>
+                                            </div>
+                                            <div class="flex justify-between">
+                                                <span>工作态度:</span>
+                                                <span class="font-medium">${assessment.departmentExitScore.components.attitude.score}分</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    ${assessment.departmentExitScore.comments ? `
+                                        <p class="text-sm text-gray-700 bg-white p-2 rounded border-l-4 border-green-500">
+                                            ${assessment.departmentExitScore.comments}
+                                        </p>
+                                    ` : ''}
+                                </div>
+                            ` : `
+                                <div class="bg-orange-50 rounded-lg p-3 text-center">
+                                    <i class="fas fa-clock text-orange-500 text-lg mb-2"></i>
+                                    <p class="text-sm text-orange-700">出科考核待完成</p>
+                                </div>
+                            `}
+                        </div>
+                    `;
+                });
+            }
+
+            content += '</div>';
+
+            document.getElementById('gradeViewContent').innerHTML = content;
+            showModal('gradeViewModal');
+        }
+
+        // 显示统计分析
+        function showStatistics() {
+            const stats = window.assessmentsData?.assessmentStatistics?.[currentTeacher.id];
+            
+            if (!stats) {
+                CommonUtils.showToast('暂无统计数据', 'info');
+                return;
+            }
+
+            const content = `
+                <div class="space-y-6">
+                    <!-- 总体统计 -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-blue-50 rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-blue-600">${stats.totalStudents}</div>
+                            <div class="text-sm text-gray-600">累计带教学员</div>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-green-600">${stats.currentStudents}</div>
+                            <div class="text-sm text-gray-600">当前带教学员</div>
+                        </div>
+                        <div class="bg-purple-50 rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-purple-600">${stats.averageScore}</div>
+                            <div class="text-sm text-gray-600">平均成绩</div>
+                        </div>
+                        <div class="bg-orange-50 rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-orange-600">${stats.passRate}%</div>
+                            <div class="text-sm text-gray-600">通过率</div>
+                        </div>
+                    </div>
+
+                    <!-- 月度统计 -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <h3 class="font-semibold text-gray-900 mb-4">月度考核统计</h3>
+                        <div class="space-y-3">
+                            ${Object.entries(stats.monthlyStats).map(([month, data]) => `
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div>
+                                        <div class="font-medium text-gray-900">${month}</div>
+                                        <div class="text-sm text-gray-600">
+                                            完成考核: ${data.assessmentsCompleted}次 | 
+                                            待处理: ${data.pendingAssessments}次
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-lg font-bold text-blue-600">${data.averageScore}</div>
+                                        <div class="text-xs text-gray-500">平均分</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- 成绩分布 -->
+                    <div class="bg-white border border-gray-200 rounded-lg p-4">
+                        <h3 class="font-semibold text-gray-900 mb-4">成绩分布</h3>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">优秀 (90-100分)</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-20 bg-gray-200 rounded-full h-2">
+                                        <div class="bg-green-600 h-2 rounded-full" style="width: 25%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium">25%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">良好 (80-89分)</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-20 bg-gray-200 rounded-full h-2">
+                                        <div class="bg-blue-600 h-2 rounded-full" style="width: 45%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium">45%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">合格 (70-79分)</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-20 bg-gray-200 rounded-full h-2">
+                                        <div class="bg-yellow-600 h-2 rounded-full" style="width: 25%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium">25%</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600">不合格 (<70分)</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-20 bg-gray-200 rounded-full h-2">
+                                        <div class="bg-red-600 h-2 rounded-full" style="width: 5%"></div>
+                                    </div>
+                                    <span class="text-sm font-medium">5%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('statisticsContent').innerHTML = content;
+            showModal('statisticsModal');
+        }
+
+        // 修改考核成绩
+        function editAssessment(assessmentId) {
+            CommonUtils.showToast('正在打开成绩修改界面...', 'info');
+            closeModal('gradeViewModal');
+            // 这里可以重新打开成绩录入界面，预填充现有数据
+        }
+
+        // 联系学员
+        function callStudent(phone) {
+            CommonUtils.showToast(`正在拨打 ${phone}...`, 'info');
+            // 实际项目中可以调用系统拨号功能
+        }
+
+        function emailStudent(email) {
+            CommonUtils.showToast(`正在发送邮件到 ${email}...`, 'info');
+            // 实际项目中可以打开邮件应用
+        }
+
+        // 模态框控制
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        // 点击模态框背景关闭
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

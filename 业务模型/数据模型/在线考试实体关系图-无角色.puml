@@ -1,0 +1,451 @@
+@startuml 在线模拟考试实体关系图-双系统架构
+
+' ===================================================================
+' 在线模拟考试系统数据模型
+' 
+' 系统架构说明：
+' 1. 题库系统(独立)：负责题库管理、智能组卷、考务配置
+' 2. 规培系统：负责组织管理、参考人员选择、考试执行
+' 3. 双系统协作：通过试卷推送和组织同步实现集成
+' ===================================================================
+
+' === 题库系统实体 ===
+package "题库系统(独立)" #LightBlue {
+    entity "答题记录\n(answer_records)" as answer_records {
+        * answer_id : string <<主键，答题记录标识>>
+        --
+        + record_id : string <<考试记录ID外键（来自规培系统）>>
+        + question_id : string <<题目ID外键>>
+        trainee_id : string <<学员ID（来自规培系统）>>
+        trainee_answer : text <<学员答案内容>>
+        is_correct : boolean <<答案是否正确>>
+        score : float <<该题得分>>
+        answer_time : datetime <<答题时间>>
+        time_spent : int <<答题耗时(秒)>>
+        --
+        <b>说明：</b>
+        由题库系统统一管理的答题记录和评分
+    }
+    
+    entity "考试成绩\n(exam_scores)" as exam_scores {
+        * score_id : string <<主键，成绩记录标识>>
+        --
+        + record_id : string <<考试记录ID外键（来自规培系统）>>
+        + paper_id : string <<试卷ID外键>>
+        trainee_id : string <<学员ID（来自规培系统）>>
+        total_score : float <<总得分>>
+        correct_count : int <<正确题目数>>
+        wrong_count : int <<错误题目数>>
+        ranking : int <<排名位次>>
+        grade_level : enum <<成绩等级>>
+        graded_at : datetime <<评分时间>>
+        --
+        <b>等级：</b>
+        优秀、良好、及格、不及格
+        <b>说明：</b>
+        由题库系统统一评分和成绩管理
+    }
+    
+    entity "全局成绩统计\n(global_score_statistics)" as global_statistics {
+        * global_stat_id : string <<主键，全局统计记录标识>>
+        --
+        + paper_id : string <<试卷ID外键>>
+        paper_name : string <<试卷名称>>
+        subject : string <<考试学科>>
+        total_participants : int <<全系统参考总人数>>
+        total_submissions : int <<提交总数>>
+        avg_score : float <<全局平均分>>
+        highest_score : float <<最高分>>
+        lowest_score : float <<最低分>>
+        pass_rate : float <<全局及格率>>
+        a1_type_accuracy : float <<A1型题正确率>>
+        a2_type_accuracy : float <<A2型题正确率>>
+        a3_type_accuracy : float <<A3型题正确率>>
+        a4_type_accuracy : float <<A4型题正确率>>
+        b1_type_accuracy : float <<B1型题正确率>>
+        question_difficulty_analysis : json <<题目难度分析数据>>
+        knowledge_point_analysis : json <<知识点掌握情况分析>>
+        created_at : datetime <<统计生成时间>>
+        updated_at : datetime <<统计更新时间>>
+        --
+        <b>说明：</b>
+        跨所有规培系统的全局成绩统计和题目质量分析
+    }
+    
+    entity "题库\n(question_bank)" as question_bank {
+        * bank_id : string <<主键，题库唯一标识>>
+        --
+        bank_name : string <<题库名称>>
+        subject : string <<学科分类>>
+        + parent_bank_id : string <<上级题库ID，支持层级结构>>
+        bank_level : int <<题库层级深度>>
+        bank_path : string <<题库完整路径>>
+        difficulty_level : enum <<难度等级：简单/中等/困难>>
+        question_count : int <<题目总数量>>
+        direct_question_count : int <<直接包含题目数量>>
+        inherited_question_count : int <<继承下级题库题目数量>>
+        created_by : string <<创建人员ID>>
+        status : enum <<状态：启用/禁用>>
+        --
+        <b>说明：</b>
+        支持多层级管理的题库结构，如：医学->内科->心血管
+    }
+    
+    entity "试题\n(questions)" as questions {
+        * question_id : string <<主键，题目唯一标识>>
+        --
+        + bank_id : string <<所属题库外键>>
+        question_type : enum <<题型：A1/A2/A3/A4/B1>>
+        question_text : text <<题目内容描述>>
+        options : json <<选项内容（选择题用）>>
+        correct_answer : string <<标准答案>>
+        difficulty : enum <<难度级别：简单/中等/困难>>
+        knowledge_point : string <<对应知识点>>
+        --
+        <b>说明：</b>
+        题库中的具体题目，支持多种题型
+    }
+    
+    entity "组卷规则\n(paper_generation_rules)" as paper_rules {
+        * rule_id : string <<主键，规则唯一标识>>
+        --
+        rule_name : string <<组卷规则名称>>
+        subject : string <<适用学科>>
+        total_questions : int <<试卷题目总数>>
+        difficulty_distribution : json <<难度分布比例：简单30%/中等50%/困难20%>>
+        question_type_distribution : json <<题型分布比例：A1型60%/A2型20%/A3型15%/A4型3%/B1型2%>>
+        created_by : string <<规则创建人ID>>
+        status : enum <<规则状态：启用/禁用>>
+        --
+        <b>说明：</b>
+        智能组卷的核心规则，仅定义题目选择和分布逻辑
+    }
+    
+    entity "模拟考试试卷\n(mock_exam_paper)" as exam_paper {
+        * paper_id : string <<主键，试卷唯一标识>>
+        --
+        + rule_id : string <<组卷规则外键>>
+        paper_name : string <<试卷标题名称>>
+        subject : string <<考试学科>>
+        total_questions : int <<试卷题目总数>>
+        total_score : int <<试卷总分值>>
+        time_limit : int <<考试时长限制(分钟)>>
+        passing_score : int <<及格分数线>>
+        difficulty_level : enum <<试卷整体难度等级>>
+        created_by : string <<试卷创建人ID>>
+        created_at : datetime <<试卷创建时间>>
+        --
+        <b>说明：</b>
+        基于组卷规则智能生成的考试试卷
+    }
+    
+    entity "试卷题目关联\n(paper_questions)" as paper_questions {
+        * relation_id : string <<主键，关联关系标识>>
+        --
+        + paper_id : string <<试卷ID外键>>
+        + question_id : string <<题目ID外键>>
+        question_order : int <<题目在试卷中的序号>>
+        question_score : float <<该题目的分值>>
+        --
+        <b>说明：</b>
+        试卷与题目的多对多关联关系
+    }
+    
+
+    
+    entity "同步组织信息\n(synced_organization)" as synced_org {
+        * synced_org_id : string <<主键，同步组织标识>>
+        --
+        source_system : string <<来源系统名称>>
+        source_org_id : string <<来源系统中的组织ID>>
+        org_name : string <<组织名称>>
+        org_type : enum <<组织类型：医院/科室/亚专科>>
+        parent_org_id : string <<上级组织ID>>
+        org_path : string <<组织层级路径>>
+        last_sync_time : datetime <<最后同步时间>>
+        --
+        <b>说明：</b>
+        从规培系统同步的组织架构信息
+    }
+    
+    entity "考务配置\n(exam_administration_config)" as exam_config {
+        * config_id : string <<主键，考务配置标识>>
+        --
+        + paper_id : string <<关联试卷外键>>
+        exam_title : string <<考试标题>>
+        exam_category : enum <<考试类别>>
+        exam_start_time : datetime <<考试开始时间>>
+        exam_end_time : datetime <<考试结束时间>>
+        exam_duration : int <<考试持续时长(分钟)>>
+        target_organizations : json <<目标推送组织列表>>
+        exam_verification_code : string <<考试验证码>>
+        can_view_score : boolean <<是否可查看成绩>>
+        can_view_paper : boolean <<是否可查看试卷>>
+        anti_cheating_settings : json <<防作弊设置配置>>
+        screen_lock_settings : json <<锁屏设置配置>>
+        --
+        <b>考试类别：</b>
+        执业医师模拟考、结业模拟考
+        <b>推送目标：</b>
+        基于同步的组织树选择推送目标
+        <b>防作弊设置：</b>
+        防切屏设置及切屏后解锁码设置
+    }
+    
+}
+
+' === 规培系统实体 ===
+package "规培系统" #LightGreen {
+    entity "组织架构\n(organization)" as organization {
+        * org_id : string <<主键，组织唯一标识>>
+        --
+        org_name : string <<组织名称>>
+        org_type : enum <<组织类型>>
+        parent_org_id : string <<上级组织ID>>
+        org_level : int <<组织层级深度>>
+        org_path : string <<组织完整路径>>
+        status : enum <<组织状态：启用/禁用>>
+        created_at : datetime <<创建时间>>
+        --
+        <b>组织类型：</b>
+        医院、科室、亚专科
+        <b>说明：</b>
+        树形结构，支持多级组织
+    }
+    
+    entity "组织同步记录\n(org_sync_log)" as org_sync {
+        * sync_id : string <<主键，同步记录标识>>
+        --
+        + org_id : string <<组织ID外键>>
+        sync_target_system : string <<同步目标系统>>
+        sync_status : enum <<同步状态：成功/失败/进行中>>
+        sync_time : datetime <<同步执行时间>>
+        sync_data : json <<同步的数据内容>>
+        --
+        <b>说明：</b>
+        记录向题库系统同步的组织信息
+    }
+    entity "考试接收\n(exam_reception)" as exam_reception {
+        * reception_id : string <<主键，接收记录标识>>
+        --
+        + paper_id : string <<试卷ID外键>>
+        + config_id : string <<考务配置ID外键>>
+        received_at : datetime <<接收时间>>
+        department : string <<接收科室>>
+        reception_status : enum <<接收状态：已接收/处理中/已完成>>
+        --
+        <b>说明：</b>
+        接收题库系统推送的试卷和考务配置
+    }
+    
+    entity "参考人员权限管理\n(exam_participants)" as exam_participants {
+        * participant_id : string <<主键，参考人员标识>>
+        --
+        + reception_id : string <<考试接收ID外键>>
+        + org_id : string <<所属组织ID外键>>
+        + schedule_id : string <<考试安排ID外键>>
+        trainee_id : string <<学员ID>>
+        trainee_name : string <<学员姓名>>
+        department : string <<所在科室>>
+        selected_by : string <<选定人员ID>>
+        selected_at : datetime <<选定时间>>
+        permission_assigned_at : datetime <<权限分配时间>>
+        notification_sent : boolean <<是否已发送通知>>
+        notification_time : datetime <<通知发送时间>>
+        participation_status : enum <<参与状态>>
+        --
+        <b>状态：</b>
+        已选定、已授权、已通知、已参加、已取消、已过期
+        <b>说明：</b>
+        统一管理参考学员的选定、权限分配和通知流程
+    }
+    
+    entity "考试安排\n(exam_schedule)" as exam_schedule {
+        * schedule_id : string <<主键，考试安排标识>>
+        --
+        + reception_id : string <<考试接收ID外键>>
+        local_exam_name : string <<本地考试名称>>
+        actual_start_time : datetime <<实际开始时间>>
+        actual_end_time : datetime <<实际结束时间>>
+        status : enum <<安排状态>>
+        created_by : string <<安排创建人ID>>
+        --
+        <b>状态：</b>
+        待开始、进行中、已结束
+    }
+    
+    entity "考试会话\n(exam_session)" as exam_session {
+        * session_id : string <<主键，会话唯一标识>>
+        --
+        + schedule_id : string <<考试安排ID外键>>
+        + participant_id : string <<参考人员ID外键>>
+        trainee_id : string <<学员ID>>
+        session_token : string <<会话令牌>>
+        device_type : enum <<设备类型：Web/iOS/Android>>
+        device_id : string <<设备唯一标识>>
+        app_version : string <<APP版本号>>
+        ip_address : string <<登录IP地址>>
+        network_type : enum <<网络类型：WiFi/4G/5G>>
+        browser_info : string <<浏览器信息>>
+        start_time : datetime <<会话开始时间>>
+        last_activity : datetime <<最后活动时间>>
+        last_heartbeat : datetime <<最后心跳时间>>
+        session_status : enum <<会话状态>>
+        reconnect_count : int <<重连次数>>
+        background_time : int <<后台运行总时长(秒)>>
+        network_switch_count : int <<网络切换次数>>
+        app_switch_count : int <<应用切换次数>>
+        battery_level : int <<电池电量百分比>>
+        --
+        <b>状态：</b>
+        活跃、暂停、后台、网络中断、超时、结束
+        <b>移动端特性：</b>
+        支持网络重连、后台恢复、电量监控
+    }
+    entity "考试记录\n(exam_records)" as exam_records {
+        * record_id : string <<主键，考试记录标识>>
+        --
+        + session_id : string <<考试会话ID外键>>
+        + schedule_id : string <<考试安排ID外键>>
+        trainee_id : string <<学员ID>>
+        start_time : datetime <<考试开始时间>>
+        submit_time : datetime <<试卷提交时间>>
+        exam_duration : int <<实际考试用时(分钟)>>
+        remaining_time : int <<剩余时间(分钟)>>
+        status : enum <<考试状态>>
+        auto_submit : boolean <<是否自动提交>>
+        --
+        <b>状态：</b>
+        未开始、进行中、已提交、已评分
+    }
+    
+    entity "科室成绩统计\n(department_score_statistics)" as score_statistics {
+        * stat_id : string <<主键，统计记录标识>>
+        --
+        + schedule_id : string <<考试安排ID外键>>
+        department : string <<统计科室>>
+        total_participants : int <<参考总人数>>
+        avg_score : float <<平均分>>
+        pass_rate : float <<及格率>>
+        a1_type_accuracy : float <<A1型题正确率>>
+        a2_type_accuracy : float <<A2型题正确率>>
+        a3_type_accuracy : float <<A3型题正确率>>
+        a4_type_accuracy : float <<A4型题正确率>>
+        b1_type_accuracy : float <<B1型题正确率>>
+        created_at : datetime <<统计生成时间>>
+        --
+        <b>说明：</b>
+        规培系统科室维度的本地统计数据
+    }
+    
+    entity "考试消息\n(exam_messages)" as messages {
+        * message_id : string <<主键，消息唯一标识>>
+        --
+        recipient_id : string <<接收人ID>>
+        recipient_type : enum <<接收人类型：学员/教师/管理员>>
+        message_type : enum <<消息类型>>
+        title : string <<消息标题>>
+        content : text <<消息内容>>
+        is_read : boolean <<是否已读>>
+        created_at : datetime <<消息创建时间>>
+        --
+        <b>消息类型：</b>
+        考试通知、成绩发布
+        <b>说明：</b>
+        规培系统内部的消息通知管理
+    }
+    
+}
+
+' === 关系定义 ===
+
+' 规培系统组织管理关系
+organization ||--o{ organization : "父子组织关系"
+organization ||--o{ org_sync : "同步到题库系统"
+
+' 题库系统内部关系
+question_bank ||--o{ question_bank : "父子题库层级关系"
+question_bank ||--o{ questions : "包含试题"
+paper_rules ||--o{ exam_paper : "基于规则组卷"
+exam_paper ||--o{ paper_questions : "包含题目"
+questions ||--o{ paper_questions : "被选入试卷"
+exam_paper ||--|| exam_config : "配置考务设置"
+exam_paper ||--|| global_statistics : "生成全局统计"
+exam_scores ||--o{ global_statistics : "汇总成绩数据"
+questions ||--o{ global_statistics : "题目质量分析"
+synced_org ||--o{ exam_config : "选择推送目标组织"
+
+' 系统间关系
+exam_paper ||--|| exam_reception : "推送试卷到规培系统"
+exam_config ||--|| exam_reception : "推送考务配置"
+
+' 规培系统内部关系
+exam_reception ||--|| exam_schedule : "创建本地考试安排"
+exam_reception ||--o{ exam_participants : "科室管理员选定参考人员"
+organization ||--o{ exam_participants : "组织下的学员"
+exam_participants ||--|| exam_session : "创建考试会话"
+exam_schedule ||--o{ exam_session : "关联考试安排"
+exam_session ||--|| exam_records : "产生考试记录"
+exam_schedule ||--|| score_statistics : "生成统计数据"
+exam_participants ||--o{ messages : "发送考试通知"
+
+' 跨系统数据交互关系
+exam_records ..> answer_records : "推送答题数据到题库系统"
+exam_records ..> exam_scores : "推送考试信息到题库系统"
+questions ||--o{ answer_records : "题目答案校验"
+answer_records ||--|| exam_scores : "自动评分生成成绩"
+
+' === 系统边界说明 ===
+
+note top of organization
+<b>规培系统-组织管理：</b>
+• 维护医院-科室-亚专科树形结构
+• 管理组织层级关系
+• 同步组织信息到题库系统
+• 支持多规培系统架构
+end note
+
+note top of synced_org
+<b>题库系统-组织同步：</b>
+• 接收多个规培系统的组织信息
+• 支持跨系统组织选择
+• 基于组织树选择推送目标
+• 维护组织信息一致性
+end note
+
+note top of exam_reception
+<b>规培系统职责：</b>
+• 接收题库推送的试卷和考务配置
+• 本地考试安排和权限设置
+• 考试会话和过程管理
+• 成绩统计和通知
+end note
+
+' === 双系统协作流程 ===
+note as flow_note
+<b>在线模拟考试完整流程：</b>
+<b>规培系统：</b>
+1. 维护组织架构（医院-科室树形结构）
+2. 同步组织信息到题库系统
+
+<b>题库系统：</b>
+3. 接收并维护同步的组织信息
+4. 维护题库和试题
+5. 配置组卷规则
+6. 智能组卷生成试卷
+7. 配置考务设置（基于组织树选择推送目标）
+8. 设置考试规则（成绩可见性、防作弊等）
+9. 推送完整考试包到选定组织
+
+<b>规培系统：</b>
+10. 接收试卷和考务配置
+11. 科室管理员选定参考学员名单
+12. 创建本地考试安排
+13. 基于参考人员生成考试权限
+14. 发送考试通知给指定学员
+15. 管理考试执行过程
+16. 调用题库系统自动批改
+17. 生成成绩和统计数据
+end note
+
+@enduml

@@ -1,0 +1,186 @@
+@startuml 教学活动-带教-学员-科室管理员关系详解
+
+
+' === 核心实体定义 ===
+class "科室管理员" as admin {
+    + admin_id : string
+    + name : string
+    + department : string
+    + permissions : json
+    --
+    <b>职责：</b>
+    • 制定教学计划（年度/月度）
+    • 指派教学任务给带教老师
+    • 审核教学活动资料
+    • 管理教学活动流程
+}
+
+class "教学计划" as teaching_plan {
+    + plan_id : string
+    + department : string
+    + plan_type : enum (年度/月度)
+    + plan_year : int
+    + plan_month : int
+    + plan_content : json
+    + status : enum
+    --
+    <b>说明：</b>
+    • 年度计划：宏观指导
+    • 月度计划：具体执行
+    • 由科室管理员制定
+}
+
+class "带教老师" as teacher {
+    + teacher_id : string
+    + name : string
+    + department : string
+    + teaching_position : enum
+    --
+    <b>职责：</b>
+    • 接收教学任务指派
+    • 组织具体教学活动
+    • 准备教学资料
+    • 上传教学活动资料
+}
+
+class "教学活动" as activity {
+    + activity_id : string
+    + plan_id : string
+    + teacher_id : string
+    + activity_type : enum
+    + title : string
+    + scheduled_date : datetime
+    + location : string
+    + status : enum
+    --
+    <b>类型：</b>
+    • 小讲课
+    • 教学查房
+    • 病例讨论
+}
+
+class "学员" as trainee {
+    + trainee_id : string
+    + name : string
+    + department : string
+    + status : enum
+    --
+    <b>职责：</b>
+    • 接收教学活动通知
+    • 参与教学活动
+    • 签到确认参与
+    • 提交评价和反思
+}
+
+class "教学活动参与记录" as participation {
+    + participation_id : string
+    + activity_id : string
+    + trainee_id : string
+    + attendance_status : enum
+    + check_in_time : timestamp
+    + evaluation_status : enum
+    --
+    <b>状态：</b>
+    • 参与状态：已签到/未签到/请假
+    • 评价状态：待评价/已评价
+}
+
+class "教学评价模板" as evaluation_template {
+    + template_id : string
+    + template_name : string
+    + activity_type : enum
+    --
+    <b>说明：</b>
+    • 不同类型的教学活动关联不同的评价模板
+}
+
+class "评价模板问题" as template_question {
+    + question_id : string
+    + template_id : string
+    + question_text : string
+    + question_type : enum (单选/文本)
+    + options : json
+}
+
+class "教学活动评价结果" as evaluation_result {
+    + result_id : string
+    + participation_id : string
+    + question_id : string
+    + answer_content : text
+}
+
+class "教学活动资料" as materials {
+    + material_id : string
+    + activity_id : string
+    + teacher_id : string
+    + material_type : enum
+    + file_path : string
+    + review_status : enum
+    + review_comments : text
+    --
+    <b>类型：</b>
+    • 类型：教案、课件、总结报告
+    • 格式：ppt, pdf, word, image
+    <b>状态：</b>
+    • 待审核/审核通过/审核不通过
+}
+
+' === 关系定义 ===
+admin ||--o{ teaching_plan : "制定教学计划"
+teaching_plan ||--o{ activity : "计划包含活动"
+admin ||--o{ activity : "指派教学任务"
+teacher ||--o{ activity : "组织教学活动"
+
+activity ||--o{ participation : "活动产生参与记录"
+trainee ||--o{ participation : "学员参与活动"
+
+activity ||--o{ materials : "活动产生资料"
+teacher ||--o{ materials : "上传教学资料"
+activity ||--o{ materials : "活动产生资料"
+' 学员通过参与记录查看资料
+participation ..> materials : "可查看"
+
+' 教学评价关系
+activity ..> evaluation_template : "使用"
+evaluation_template ||--o{ template_question : "包含问题"
+participation ||--o{ evaluation_result : "产生评价结果"
+template_question ||--o{ evaluation_result : "对应问题"
+
+' === 关系说明 ===
+note top of admin
+<b>科室管理员视角：</b>
+• 制定年度和月度教学计划
+• 将教学任务指派给带教老师
+• 审核带教老师上传的教学资料
+• 监督整个教学活动流程
+• 查看教学活动统计和效果
+end note
+
+note top of teacher
+<b>带教老师视角：</b>
+• 接收科室管理员的教学任务指派
+• 根据任务组织具体的教学活动
+• 通知学员参与教学活动
+• 现场组织教学和签到管理
+• 上传教学资料供审核
+end note
+
+note top of trainee
+<b>学员视角：</b>
+• 接收教学活动通知
+• 参与教学活动并签到
+• 对教学活动进行评价
+• 提交学习反思内容
+• 查看个人参与记录
+end note
+
+note right of activity
+<b>教学活动特点：</b>
+• 基于教学计划创建
+• 由带教老师具体执行
+• 学员参与并评价
+• 产生教学资料需审核
+• 整个流程由科室管理员监督
+end note
+
+@enduml

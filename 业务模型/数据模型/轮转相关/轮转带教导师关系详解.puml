@@ -1,0 +1,119 @@
+@startuml 轮转-学员-带教-导师关系详解
+
+
+' === 核心实体定义 ===
+class "学员" as trainee {
+    + trainee_id : string
+    + name : string
+    + department : string (所属科室)
+    + status : enum
+    --
+    <b>说明：</b>
+    学员有固定的所属科室
+    但会轮转到不同科室学习
+}
+
+class "教师" as teacher {
+    + teacher_id : string
+    + name : string
+    + department : string (所属科室)
+    + teaching_position : enum
+    + has_mentor_qualification : boolean
+    --
+    <b>角色说明：</b>
+    • 导师：有导师资格，长期指导学员
+    • 带教老师：临时带教，按月安排
+    • 可以同时是导师和带教老师
+}
+
+class "轮转计划" as rotation_plan {
+    + plan_id : string
+    + trainee_id : string
+    + department : string (轮转科室)
+    + start_date : date
+    + end_date : date
+    + plan_status : enum
+    --
+    <b>说明：</b>
+    学员在不同科室的轮转安排
+    一个学员有多个轮转计划
+}
+
+class "导师学员关系" as mentor_relationship {
+    + relationship_id : string
+    + mentor_id : string (导师ID)
+    + trainee_id : string
+    + assignment_date : date
+    + status : enum
+    --
+    <b>特点：</b>
+    • 长期稳定关系
+    • 跨科室指导
+    • 一个学员只有一个导师
+    • 一个导师可指导多个学员
+}
+
+class "带教安排" as mentorship_assignment {
+    + assignment_id : string
+    + trainee_id : string
+    + teacher_id : string (带教老师ID)
+    + department : string (带教科室)
+    + assignment_month : string (YYYY-MM)
+    + start_date : date
+    + end_date : date
+    + status : enum
+    --
+    <b>特点：</b>
+    • 临时关系，按月安排
+    • 仅在特定科室有效
+    • 学员轮转到某科室时才产生
+    • 轮转结束后关系结束
+}
+
+' === 关系定义 ===
+trainee ||--o{ rotation_plan : "1个学员\n多个轮转计划"
+trainee ||--|| mentor_relationship : "1个学员\n1个导师"
+teacher ||--o{ mentor_relationship : "1个导师\n多个学员"
+
+trainee ||--o{ mentorship_assignment : "1个学员\n多个带教安排"
+teacher ||--o{ mentorship_assignment : "1个带教老师\n多个学员"
+
+rotation_plan ||--o{ mentorship_assignment : "轮转期间\n产生带教安排"
+
+' === 关系说明 ===
+note top of trainee
+<b>学员视角：</b>
+• 有1个固定的导师（长期指导）
+• 有多个轮转计划（不同科室）
+• 有多个带教安排（按轮转科室和月份）
+end note
+
+note top of teacher
+<b>教师视角：</b>
+• 作为导师：长期指导多个学员
+• 作为带教老师：临时带教轮转到本科室的学员
+• 可以同时承担两种角色
+end note
+
+note right of rotation_plan
+<b>轮转计划：</b>
+• 决定学员去哪个科室
+• 决定轮转的时间段
+• 是带教安排的基础
+end note
+
+note right of mentor_relationship
+<b>导师关系：</b>
+• 跨越整个培训周期
+• 不受轮转科室影响
+• 负责整体指导和交流记录审核
+end note
+
+note right of mentorship_assignment
+<b>带教安排：</b>
+• 基于轮转计划产生
+• 仅在轮转期间有效
+• 负责日常教学和考核
+end note
+
+@enduml
