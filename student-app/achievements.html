@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>学业成就</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .tab-button.active {
+            border-color: #2563eb;
+            color: #2563eb;
+            background-color: #eff6ff;
+        }
+
+        .achievement-card {
+            transition: transform 0.2s;
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans theme-student">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium fixed top-0 left-0 right-0 z-20">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-10 left-0 right-0 bg-white border-b border-gray-200 z-10 header-shadow">
+        <div class="safe-area-top"></div>
+        <div class="px-5 py-4 flex items-center justify-between">
+            <button id="backBtn" class="w-8 h-8 flex items-center justify-center text-gray-600"><i class="fas fa-arrow-left"></i></button>
+            <h1 class="text-lg font-semibold text-gray-800">学业成就</h1>
+            <button id="addBtn" class="text-blue-600 font-medium">新增</button>
+        </div>
+    </header>
+
+    <main class="pt-28 pb-10 px-4">
+        <!-- 标签页 -->
+        <div class="flex space-x-2 mb-6 border-b border-gray-200 pb-2 overflow-x-auto">
+            <button data-tab="papers" class="tab-button active flex-shrink-0">教学论文</button>
+            <button data-tab="projects" class="tab-button flex-shrink-0">课题研究</button>
+            <button data-tab="awards" class="tab-button flex-shrink-0">获奖情况</button>
+            <button data-tab="conferences" class="tab-button flex-shrink-0">参会记录</button>
+        </div>
+
+        <!-- 内容区域 -->
+        <div id="tab-content" class="space-y-4">
+            <!-- 动态内容将在这里生成 -->
+        </div>
+    </main>
+
+    <script>
+        const mockAchievements = {
+            papers: [
+                { id: 1, title: '关于心血管疾病预防的新视角', journal: '中华医学杂志', date: '2024-05-20', status: '已发表' },
+                { id: 2, title: '人工智能在早期诊断中的应用', journal: '柳叶刀', date: '2023-11-10', status: '已发表' },
+            ],
+            projects: [
+                { id: 1, title: '基于深度学习的影像分析项目', role: '主要研究员', date: '2023-01-15', status: '进行中' },
+            ],
+            awards: [
+                { id: 1, title: '全国青年医师研究奖', level: '国家级', date: '2024-02-28' },
+                { id: 2, title: '年度优秀住院医师', level: '院内', date: '2023-12-30' },
+            ],
+            conferences: [
+                { id: 1, title: '国际心血管健康大会', location: '线上', date: '2024-04-18' },
+            ]
+        };
+
+        function renderContent(tab) {
+            const contentEl = document.getElementById('tab-content');
+            contentEl.innerHTML = ''; // 清空内容
+            const items = mockAchievements[tab] || [];
+
+            if (items.length === 0) {
+                contentEl.innerHTML = `<p class="text-center text-gray-500 mt-8">暂无记录</p>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'achievement-card section-card';
+                let innerHTML = `<h3 class="font-semibold text-gray-800">${item.title}</h3>`;
+                if (tab === 'papers') {
+                    innerHTML += `<p class="text-sm text-gray-600">发表于: ${item.journal} | ${item.date}</p>`;
+                } else if (tab === 'projects') {
+                    innerHTML += `<p class="text-sm text-gray-600">角色: ${item.role} | ${item.date}</p>`;
+                } else if (tab === 'awards') {
+                    innerHTML += `<p class="text-sm text-gray-600">级别: ${item.level} | ${item.date}</p>`;
+                } else if (tab === 'conferences') {
+                    innerHTML += `<p class="text-sm text-gray-600">地点: ${item.location} | ${item.date}</p>`;
+                }
+                card.innerHTML = innerHTML;
+                contentEl.appendChild(card);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab-button');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    renderContent(tab.dataset.tab);
+                });
+            });
+
+            // 初始加载
+            renderContent('papers');
+
+            document.getElementById('backBtn').addEventListener('click', () => window.history.back());
+            document.getElementById('addBtn').addEventListener('click', () => {
+                alert('新增功能正在建设中...');
+            });
+        });
+    </script>
+</body>
+
+</html>

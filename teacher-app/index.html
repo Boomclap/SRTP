@@ -1,21 +1,164 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>带教老师APP</title>
+    <title>带教老师APP - 首页</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
     <style>
         :root {
             --primary-color: #059669;
             --primary-light: #10B981;
+            --primary-dark: #047857;
         }
-        .safe-area-top { height: 44px; }
-        .safe-area-bottom { height: 34px; }
+
+        /* 环形进度图样式 */
+        .circular-progress {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .circular-progress svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .circular-progress-bg {
+            fill: none;
+            stroke: #E5E7EB;
+            stroke-width: 6;
+        }
+
+        .circular-progress-bar {
+            fill: none;
+            stroke: var(--primary-color);
+            stroke-width: 6;
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.5s ease;
+        }
+
+        .circular-progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        /* 渐变背景动画 */
+        .gradient-bg {
+            background: linear-gradient(-45deg, #059669, #10B981, #34D399, #6EE7B7);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        /* 卡片悬浮效果 */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 统计数字动画 */
+        .stat-number {
+            animation: countUp 1s ease-out;
+        }
+
+        @keyframes countUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 脉搏动画 */
+        .pulse-dot {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* 紧急任务特殊效果 */
+        .urgent-task {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .urgent-task::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+
+            100% {
+                left: 100%;
+            }
+        }
+
+        .safe-area-top {
+            height: 44px;
+        }
+
+        .safe-area-bottom {
+            height: 34px;
+        }
     </style>
 </head>
-<body class="bg-gray-50 font-sans">
+
+<body class="bg-gray-50 font-sans theme-teacher">
     <!-- iOS状态栏 -->
     <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
         <span>9:41</span>
@@ -27,96 +170,597 @@
     </div>
 
     <!-- 主内容区域 -->
-    <div class="px-5 py-6">
-        <!-- 页面标题 -->
-        <div class="text-center mb-8">
-            <div class="w-20 h-20 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
-                <i class="fas fa-chalkboard-teacher text-white text-2xl"></i>
-            </div>
-            <h1 class="text-2xl font-bold text-gray-900 mb-2">带教老师APP</h1>
-            <p class="text-gray-600">高效的教学管理与学员指导工具</p>
-        </div>
+    <div class="px-5 py-6 pb-24">
 
-        <!-- 功能模块预览 -->
-        <div class="space-y-4 mb-8">
-            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                <div class="flex items-center mb-3">
-                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-home text-green-600"></i>
+        <!-- 个人信息卡片 -->
+        <div class="gradient-bg rounded-xl p-5 text-white mb-6 card-hover">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user-tie text-white text-xl"></i>
                     </div>
                     <div>
-                        <h3 class="font-semibold text-gray-900">首页</h3>
-                        <p class="text-sm text-gray-500">教学统计与待处理任务</p>
+                        <h2 class="text-xl font-bold" id="teacherName">李教授</h2>
+                        <p class="text-white text-opacity-90" id="teacherTitle">主任医师 · 心内科</p>
+                        <p class="text-sm text-white text-opacity-80">工号：T001</p>
                     </div>
                 </div>
-            </div>
-
-            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                <div class="flex items-center mb-3">
-                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-users text-blue-600"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-semibold text-gray-900">带教学员管理</h3>
-                        <p class="text-sm text-gray-500">学员信息与轮转管理</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                <div class="flex items-center mb-3">
-                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-clipboard-check text-purple-600"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-semibold text-gray-900">考核</h3>
-                        <p class="text-sm text-gray-500">成绩录入与考核管理</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
-                <div class="flex items-center mb-3">
-                    <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-robot text-indigo-600"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-semibold text-gray-900">AI教学助手</h3>
-                        <p class="text-sm text-gray-500">智能教学辅导工具</p>
-                    </div>
+                <div class="text-right">
+                    <p class="text-sm text-white text-opacity-80">今日</p>
+                    <p class="text-lg font-bold" id="todayDate">2月15日</p>
                 </div>
             </div>
         </div>
 
-        <!-- 开发状态提示 -->
-        <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
-            <i class="fas fa-info-circle text-green-600 mb-2"></i>
-            <p class="text-green-800 font-medium mb-1">原型开发中</p>
-            <p class="text-green-600 text-sm">完整功能界面正在开发中，敬请期待</p>
+        <!-- 当前带教学员统计 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6 card-hover">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">当前带教学员</h3>
+
+            <div class="grid grid-cols-3 gap-4 mb-4">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-green-600 mb-1 stat-number" id="currentStudents">1</div>
+                    <div class="text-sm text-gray-500">当前学员</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600 mb-1 stat-number" id="totalStudents">8</div>
+                    <div class="text-sm text-gray-500">累计带教</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-orange-600 mb-1 stat-number" id="avgScore">4.8</div>
+                    <div class="text-sm text-gray-500">平均评分</div>
+                </div>
+            </div>
+
+            <!-- 当前学员列表 -->
+            <div id="currentStudentsList" class="space-y-3">
+                <!-- 学员项目会通过JavaScript动态加载 -->
+            </div>
+        </div>
+
+        <!-- 今日教学安排 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">今日教学安排</h3>
+                <span class="text-sm text-green-600" onclick="viewAllActivities()">查看全部</span>
+            </div>
+
+            <div id="todayActivities" class="space-y-3">
+                <!-- 教学活动会通过JavaScript动态加载 -->
+            </div>
+        </div>
+
+        <!-- 待处理任务提醒 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">待处理任务</h3>
+                <i class="fas fa-bell text-gray-400"></i>
+            </div>
+
+            <div id="pendingTasks" class="space-y-3">
+                <!-- 待处理任务会通过JavaScript动态加载 -->
+            </div>
+        </div>
+
+        <!-- 教学工作量统计 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">教学工作量统计</h3>
+
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex-1">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm text-gray-600">本月工作量</span>
+                        <span class="text-sm font-medium" id="monthlyWorkload">45/180 学时</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-green-600 h-2 rounded-full" style="width: 25%" id="workloadProgress"></div>
+                    </div>
+                </div>
+                <div class="circular-progress ml-6">
+                    <svg>
+                        <circle class="circular-progress-bg" cx="40" cy="40" r="32"></circle>
+                        <circle class="circular-progress-bar" cx="40" cy="40" r="32" 
+                                stroke-dasharray="201" stroke-dashoffset="151" id="workloadCircle"></circle>
+                    </svg>
+                    <div class="circular-progress-text">
+                        <div class="text-lg font-bold text-green-600" id="workloadPercentage">25%</div>
+                        <div class="text-xs text-gray-500">完成度</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 工作量详情 -->
+            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
+                <div class="text-center">
+                    <div class="text-lg font-bold text-blue-600" id="lectureHours">18</div>
+                    <div class="text-xs text-gray-500">理论授课</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-lg font-bold text-purple-600" id="practiceHours">27</div>
+                    <div class="text-xs text-gray-500">实践指导</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快捷功能区 -->
+        <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">快捷功能</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <!-- 成绩录入 -->
+                <button onclick="openGradeEntry()"
+                    class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-4 text-white text-center hover:shadow-lg transition-all">
+                    <div
+                        class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-edit text-white text-xl"></i>
+                    </div>
+                    <p class="font-medium mb-1">成绩录入</p>
+                    <p class="text-xs opacity-90">录入学员考核成绩</p>
+                </button>
+
+                <!-- 学员管理 -->
+                <button onclick="manageStudents()"
+                    class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-4 text-white text-center hover:shadow-lg transition-all">
+                    <div
+                        class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-users text-white text-xl"></i>
+                    </div>
+                    <p class="font-medium mb-1">学员管理</p>
+                    <p class="text-xs opacity-90">查看带教学员信息</p>
+                </button>
+
+                <!-- 教学活动 -->
+                <button onclick="manageActivities()"
+                    class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-4 text-white text-center hover:shadow-lg transition-all">
+                    <div
+                        class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-chalkboard-teacher text-white text-xl"></i>
+                    </div>
+                    <p class="font-medium mb-1">教学活动</p>
+                    <p class="text-xs opacity-90">管理教学活动</p>
+                </button>
+
+                <!-- AI助手 -->
+                <button onclick="openAIAssistant()"
+                    class="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl p-4 text-white text-center hover:shadow-lg transition-all">
+                    <div
+                        class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-robot text-white text-xl"></i>
+                    </div>
+                    <p class="font-medium mb-1">AI助手</p>
+                    <p class="text-xs opacity-90">智能教学辅助</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- 本周重要提醒 -->
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">本周提醒</h3>
+                <i class="fas fa-calendar-alt text-gray-400"></i>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center space-x-3 p-3 bg-yellow-50 border border-yellow-100 rounded-lg">
+                    <div class="w-2 h-2 bg-yellow-500 rounded-full pulse-dot"></div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-900">学员出科考核</p>
+                        <p class="text-sm text-gray-500">张小明 - 心内科轮转即将结束</p>
+                    </div>
+                    <span class="text-xs text-yellow-600 bg-yellow-100 px-2 py-1 rounded">本周五</span>
+                </div>
+
+                <div class="flex items-center space-x-3 p-3 bg-blue-50 border border-blue-100 rounded-lg">
+                    <div class="w-2 h-2 bg-blue-500 rounded-full pulse-dot"></div>
+                    <div class="flex-1">
+                        <p class="font-medium text-gray-900">教学查房安排</p>
+                        <p class="text-sm text-gray-500">每周三上午 9:00-11:00</p>
+                    </div>
+                    <span class="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded">定期</span>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- 底部导航 -->
-    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe">
+    <!-- 底部Tab导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
         <div class="flex justify-around py-2">
-            <div class="flex flex-col items-center py-1 px-2 text-green-600">
+            <button class="flex flex-col items-center py-1 px-4 text-green-600">
                 <i class="fas fa-home text-lg mb-1"></i>
-                <span class="text-xs">首页</span>
-            </div>
-            <div class="flex flex-col items-center py-1 px-2 text-gray-400">
+                <span class="text-xs font-medium">首页</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='profile.html'">
                 <i class="fas fa-user text-lg mb-1"></i>
                 <span class="text-xs">档案</span>
-            </div>
-            <div class="flex flex-col items-center py-1 px-2 text-gray-400">
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='students.html'">
                 <i class="fas fa-users text-lg mb-1"></i>
                 <span class="text-xs">学员</span>
-            </div>
-            <div class="flex flex-col items-center py-1 px-2 text-gray-400">
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='ai-assistant.html'">
                 <i class="fas fa-robot text-lg mb-1"></i>
                 <span class="text-xs">AI助手</span>
-            </div>
+            </button>
         </div>
         <div class="safe-area-bottom"></div>
     </nav>
+
+    <!-- 加载共享数据 -->
+    <script src="../shared/data/users.js"></script>
+    <script src="../shared/data/activities.js"></script>
+    <script src="../shared/data/communications.js"></script>
+    <script src="../shared/utils/common.js"></script>
+    <script src="../shared/components/html-components.js"></script>
+   
+ <script>
+        // 全局变量
+        let currentTeacher = null;
+        let currentStudents = [];
+        let todayActivities = [];
+        let pendingTasks = [];
+
+        // 初始化页面数据
+        document.addEventListener('DOMContentLoaded', function () {
+            loadTeacherData();
+            loadCurrentStudents();
+            loadTodayActivities();
+            loadPendingTasks();
+            updateWorkloadStatistics();
+            updateDateTime();
+        });
+
+        // 加载教师数据
+        function loadTeacherData() {
+            if (window.usersData) {
+                // 使用第一个教师作为当前用户（实际项目中应该从登录状态获取）
+                currentTeacher = window.usersData.teachers[0]; // 李教授
+                
+                if (currentTeacher) {
+                    document.getElementById('teacherName').textContent = currentTeacher.name;
+                    document.getElementById('teacherTitle').textContent = `${currentTeacher.title} · ${currentTeacher.department}`;
+                }
+            }
+        }
+
+        // 加载当前带教学员
+        function loadCurrentStudents() {
+            if (window.usersData && currentTeacher) {
+                currentStudents = window.usersData.students.filter(student => 
+                    currentTeacher.currentStudents.includes(student.id)
+                );
+                
+                // 更新统计数字
+                document.getElementById('currentStudents').textContent = currentStudents.length;
+                document.getElementById('totalStudents').textContent = '8'; // 模拟累计带教数量
+                document.getElementById('avgScore').textContent = '4.8'; // 模拟平均评分
+                
+                // 渲染学员列表
+                renderCurrentStudents();
+            }
+        }
+
+        // 渲染当前学员列表
+        function renderCurrentStudents() {
+            const container = document.getElementById('currentStudentsList');
+            
+            if (currentStudents.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4 text-gray-500">
+                        <i class="fas fa-user-plus text-2xl mb-2"></i>
+                        <p>暂无带教学员</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = currentStudents.map(student => {
+                const rotation = student.currentRotation;
+                return `
+                    <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
+                         onclick="viewStudentDetail('${student.id}')">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-green-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between">
+                                <p class="font-medium text-gray-900">${student.name}</p>
+                                <span class="text-xs text-gray-500">${rotation.department}</span>
+                            </div>
+                            <p class="text-sm text-gray-600">轮转进度：${rotation.progress}%</p>
+                            <div class="w-full bg-gray-200 rounded-full h-1 mt-1">
+                                <div class="bg-green-600 h-1 rounded-full" style="width: ${rotation.progress}%"></div>
+                            </div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 加载今日教学活动
+        function loadTodayActivities() {
+            if (window.activitiesData && currentTeacher) {
+                const today = new Date().toISOString().split('T')[0];
+                
+                todayActivities = window.activitiesData.teachingActivities.filter(activity => 
+                    activity.teacherId === currentTeacher.id && 
+                    activity.date === '2024-02-15' // 模拟今日日期
+                );
+                
+                renderTodayActivities();
+            }
+        }
+
+        // 渲染今日教学活动
+        function renderTodayActivities() {
+            const container = document.getElementById('todayActivities');
+            
+            if (todayActivities.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4 text-gray-500">
+                        <i class="fas fa-calendar-check text-2xl mb-2"></i>
+                        <p>今日暂无教学安排</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = todayActivities.map(activity => {
+                const statusColors = {
+                    'completed': 'bg-green-50 border-green-200 text-green-600',
+                    'ongoing': 'bg-blue-50 border-blue-200 text-blue-600',
+                    'planned': 'bg-orange-50 border-orange-200 text-orange-600'
+                };
+                
+                const statusTexts = {
+                    'completed': '已完成',
+                    'ongoing': '进行中',
+                    'planned': '计划中'
+                };
+                
+                const statusClass = statusColors[activity.status] || statusColors.planned;
+                const statusText = statusTexts[activity.status] || '计划中';
+                
+                return `
+                    <div class="flex items-center space-x-3 p-3 ${statusClass} border rounded-lg cursor-pointer hover:shadow-sm transition-all"
+                         onclick="viewActivityDetail('${activity.id}')">
+                        <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
+                            <i class="fas fa-chalkboard-teacher ${activity.status === 'completed' ? 'text-green-600' : activity.status === 'ongoing' ? 'text-blue-600' : 'text-orange-600'}"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between mb-1">
+                                <p class="font-medium text-gray-900">${activity.title}</p>
+                                <span class="text-xs px-2 py-1 bg-white rounded">${statusText}</span>
+                            </div>
+                            <p class="text-sm text-gray-600">${activity.time} · ${activity.location}</p>
+                            <p class="text-xs text-gray-500">参与学员：${activity.participants.length}人</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 加载待处理任务
+        function loadPendingTasks() {
+            // 模拟待处理任务数据
+            pendingTasks = [
+                {
+                    id: 'task_001',
+                    type: 'grade_entry',
+                    title: '成绩录入',
+                    description: '张小明 - 心内科出科考核成绩待录入',
+                    priority: 'high',
+                    dueDate: '2024-02-16',
+                    isUrgent: true
+                },
+                {
+                    id: 'task_002',
+                    type: 'evaluation_review',
+                    title: '教学评价',
+                    description: '心血管疾病诊疗规范讲座 - 学员评价待查看',
+                    priority: 'medium',
+                    dueDate: '2024-02-18',
+                    isUrgent: false
+                },
+                {
+                    id: 'task_003',
+                    type: 'activity_plan',
+                    title: '教学计划',
+                    description: '下周教学查房计划制定',
+                    priority: 'medium',
+                    dueDate: '2024-02-20',
+                    isUrgent: false
+                }
+            ];
+            
+            renderPendingTasks();
+        }
+
+        // 渲染待处理任务
+        function renderPendingTasks() {
+            const container = document.getElementById('pendingTasks');
+            
+            if (pendingTasks.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4 text-gray-500">
+                        <i class="fas fa-check-circle text-2xl mb-2"></i>
+                        <p>暂无待处理任务</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = pendingTasks.map(task => {
+                const priorityColors = {
+                    'high': 'bg-red-50 border-red-200',
+                    'medium': 'bg-yellow-50 border-yellow-200',
+                    'low': 'bg-blue-50 border-blue-200'
+                };
+                
+                const priorityTexts = {
+                    'high': '紧急',
+                    'medium': '普通',
+                    'low': '低优先级'
+                };
+                
+                const priorityClass = priorityColors[task.priority] || priorityColors.medium;
+                const priorityText = priorityTexts[task.priority] || '普通';
+                
+                return `
+                    <div class="flex items-center space-x-3 p-3 ${priorityClass} border rounded-lg cursor-pointer hover:shadow-sm transition-all ${task.isUrgent ? 'urgent-task' : ''}"
+                         onclick="handleTask('${task.id}')">
+                        <div class="w-2 h-2 ${task.priority === 'high' ? 'bg-red-500' : task.priority === 'medium' ? 'bg-yellow-500' : 'bg-blue-500'} rounded-full ${task.isUrgent ? 'pulse-dot' : ''}"></div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between mb-1">
+                                <p class="font-medium text-gray-900">${task.title}</p>
+                                <div class="flex items-center space-x-2">
+                                    ${task.isUrgent ? '<span class="text-xs text-red-600 bg-red-100 px-2 py-1 rounded-full font-medium">紧急</span>' : ''}
+                                    <span class="text-xs text-gray-500">${CommonUtils.formatDate(task.dueDate, 'MM月DD日')}</span>
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600">${task.description}</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 更新工作量统计
+        function updateWorkloadStatistics() {
+            if (currentTeacher && currentTeacher.teachingLoad) {
+                const load = currentTeacher.teachingLoad;
+                const percentage = load.percentage;
+                
+                // 更新文本显示
+                document.getElementById('monthlyWorkload').textContent = `${load.currentMonth}/${load.total} 学时`;
+                document.getElementById('workloadPercentage').textContent = `${percentage}%`;
+                
+                // 更新进度条
+                document.getElementById('workloadProgress').style.width = `${percentage}%`;
+                
+                // 更新环形进度条
+                const circle = document.getElementById('workloadCircle');
+                const circumference = 2 * Math.PI * 32; // r=32
+                const offset = circumference - (percentage / 100) * circumference;
+                circle.style.strokeDasharray = circumference;
+                circle.style.strokeDashoffset = offset;
+                
+                // 更新详细工作量（模拟数据）
+                document.getElementById('lectureHours').textContent = '18';
+                document.getElementById('practiceHours').textContent = '27';
+            }
+        }
+
+        // 更新日期时间
+        function updateDateTime() {
+            const now = new Date();
+            const dateStr = `${now.getMonth() + 1}月${now.getDate()}日`;
+            document.getElementById('todayDate').textContent = dateStr;
+        }
+
+        // 快捷功能处理函数
+        function openGradeEntry() {
+            CommonUtils.showToast('正在打开成绩录入界面...', 'info');
+            // 实际项目中跳转到成绩录入页面
+            // window.location.href = 'grade-entry.html';
+        }
+
+        function manageStudents() {
+            CommonUtils.showToast('正在打开学员管理界面...', 'info');
+            // 实际项目中跳转到学员管理页面
+            // window.location.href = 'students.html';
+        }
+
+        function manageActivities() {
+            CommonUtils.showToast('正在打开教学活动管理界面...', 'info');
+            // 实际项目中跳转到活动管理页面
+            // window.location.href = 'activities.html';
+        }
+
+        function openAIAssistant() {
+            CommonUtils.showToast('正在打开AI教学助手...', 'info');
+            // 实际项目中跳转到AI助手页面
+            // window.location.href = 'ai-assistant.html';
+        }
+
+        // 查看学员详情
+        function viewStudentDetail(studentId) {
+            const student = currentStudents.find(s => s.id === studentId);
+            if (student) {
+                CommonUtils.showToast(`查看学员详情：${student.name}`, 'info');
+                // 实际项目中跳转到学员详情页面
+                // window.location.href = `student-detail.html?id=${studentId}`;
+            }
+        }
+
+        // 查看活动详情
+        function viewActivityDetail(activityId) {
+            const activity = todayActivities.find(a => a.id === activityId);
+            if (activity) {
+                CommonUtils.showToast(`查看活动详情：${activity.title}`, 'info');
+                // 实际项目中跳转到活动详情页面
+                // window.location.href = `activity-detail.html?id=${activityId}`;
+            }
+        }
+
+        // 查看所有活动
+        function viewAllActivities() {
+            CommonUtils.showToast('正在打开教学活动列表...', 'info');
+            // 实际项目中跳转到活动列表页面
+            // window.location.href = 'activities.html';
+        }
+
+        // 处理待办任务
+        function handleTask(taskId) {
+            const task = pendingTasks.find(t => t.id === taskId);
+            if (task) {
+                switch (task.type) {
+                    case 'grade_entry':
+                        CommonUtils.showToast('正在打开成绩录入界面...', 'info');
+                        break;
+                    case 'evaluation_review':
+                        CommonUtils.showToast('正在查看教学评价...', 'info');
+                        break;
+                    case 'activity_plan':
+                        CommonUtils.showToast('正在制定教学计划...', 'info');
+                        break;
+                    default:
+                        CommonUtils.showToast(`处理任务：${task.title}`, 'info');
+                }
+                
+                // 模拟任务处理完成
+                setTimeout(() => {
+                    const index = pendingTasks.findIndex(t => t.id === taskId);
+                    if (index > -1) {
+                        pendingTasks.splice(index, 1);
+                        renderPendingTasks();
+                        CommonUtils.showToast('任务处理完成', 'success');
+                    }
+                }, 1000);
+            }
+        }
+
+        // 模拟数据更新（实际项目中应该从服务器获取）
+        function updateDashboardData() {
+            // 更新学员统计
+            loadCurrentStudents();
+            
+            // 更新活动安排
+            loadTodayActivities();
+            
+            // 更新待处理任务
+            loadPendingTasks();
+            
+            // 更新工作量统计
+            updateWorkloadStatistics();
+        }
+
+        // 定期更新数据（可选）
+        setInterval(updateDashboardData, 300000); // 每5分钟更新一次
+    </script>
 </body>
+
 </html>

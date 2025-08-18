@@ -176,37 +176,35 @@
 
     <!-- 主内容区域 -->
     <div class="px-5 py-6 pb-24">
-        <!-- 个人信息和培训进度 -->
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6 card-hover">
-            <div class="flex items-center justify-between">
-                <!-- 用户信息 -->
-                <div class="flex items-center space-x-3">
-                    <div
-                        class="w-12 h-12 bg-gray-300 rounded-full flex items-center justify-center text-gray-600 font-medium">
-                        张明
-                    </div>
-                    <div>
-                        <h2 class="text-lg font-semibold text-gray-900">张小明</h2>
-                        <p class="text-sm text-gray-500">内科 · 规培学员</p>
-                        <p class="text-xs text-blue-600">当前轮转：心内科</p>
-                    </div>
-                </div>
 
-                <!-- 培训进度环形图 -->
-                <div class="circular-progress">
-                    <svg>
-                        <circle class="circular-progress-bg" cx="50" cy="50" r="42"></circle>
-                        <circle class="circular-progress-bar" cx="50" cy="50" r="42" stroke-dasharray="87.4 175.9"
-                            stroke-dashoffset="0"></circle>
-                    </svg>
-                    <div class="circular-progress-text">
-                        <div class="text-xl font-bold text-blue-600">33%</div>
-                        <div class="text-xs text-gray-500">培训进度</div>
-                    </div>
-                </div>
-            </div>
+ <!-- 我的教学活动统计 -->
+ <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6 card-hover">
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">教学活动统计</h3>
+
+    <div class="grid grid-cols-3 gap-4">
+        <div class="text-center">
+            <div class="text-2xl font-bold text-blue-600 mb-1 stat-number">24</div>
+            <div class="text-sm text-gray-500">本月参与</div>
         </div>
+        <div class="text-center">
+            <div class="text-2xl font-bold text-green-600 mb-1 stat-number">156</div>
+            <div class="text-sm text-gray-500">累计参与</div>
+        </div>
+        <div class="text-center">
+            <div class="text-2xl font-bold text-orange-600 mb-1 stat-number">92%</div>
+            <div class="text-sm text-gray-500">出勤率</div>
+        </div>
+    </div>
 
+    <!-- 最近活动记录 -->
+    <div class="mt-4 pt-4 border-t border-gray-100">
+        <div class="flex justify-between items-center text-sm">
+            <span class="text-gray-600">最近参与活动</span>
+            <span class="text-gray-500">昨天</span>
+        </div>
+        <p class="text-sm font-medium text-gray-900 mt-1">急诊科病例讨论会</p>
+    </div>
+</div>
         <!-- 待开始的考试 -->
         <div id="upcomingExams" class="mb-6">
             <div class="flex items-center justify-between mb-4">
@@ -253,34 +251,7 @@
             </div>
         </div>
 
-        <!-- 我的教学活动统计 -->
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6 card-hover">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">我的教学活动统计</h3>
-
-            <div class="grid grid-cols-3 gap-4">
-                <div class="text-center">
-                    <div class="text-2xl font-bold text-blue-600 mb-1 stat-number">24</div>
-                    <div class="text-sm text-gray-500">本月参与</div>
-                </div>
-                <div class="text-center">
-                    <div class="text-2xl font-bold text-green-600 mb-1 stat-number">156</div>
-                    <div class="text-sm text-gray-500">累计参与</div>
-                </div>
-                <div class="text-center">
-                    <div class="text-2xl font-bold text-orange-600 mb-1 stat-number">92%</div>
-                    <div class="text-sm text-gray-500">出勤率</div>
-                </div>
-            </div>
-
-            <!-- 最近活动记录 -->
-            <div class="mt-4 pt-4 border-t border-gray-100">
-                <div class="flex justify-between items-center text-sm">
-                    <span class="text-gray-600">最近参与活动</span>
-                    <span class="text-gray-500">昨天</span>
-                </div>
-                <p class="text-sm font-medium text-gray-900 mt-1">急诊科病例讨论会</p>
-            </div>
-        </div>
+       
 
         <!-- 快捷功能区 -->
         <div class="mb-6">
@@ -332,73 +303,9 @@
             </div>
         </div>
 
-        <!-- 本周提醒事项 -->
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-900">本周提醒</h3>
-                <i class="fas fa-bell text-gray-400"></i>
-            </div>
+    
 
-            <div class="space-y-3">
-                <div class="flex items-center space-x-3 p-3 bg-yellow-50 border border-yellow-100 rounded-lg">
-                    <div class="w-2 h-2 bg-yellow-500 rounded-full pulse-dot"></div>
-                    <div class="flex-1">
-                        <p class="font-medium text-gray-900">月度交流记录提交</p>
-                        <p class="text-sm text-gray-500">系统提醒：请在本周五前提交</p>
-                    </div>
-                    <span class="text-xs text-yellow-600 bg-yellow-100 px-2 py-1 rounded">待办</span>
-                </div>
-
-                <div class="flex items-center space-x-3 p-3 bg-blue-50 border border-blue-100 rounded-lg">
-                    <div class="w-2 h-2 bg-blue-500 rounded-full pulse-dot"></div>
-                    <div class="flex-1">
-                        <p class="font-medium text-gray-900">轮转科室评价</p>
-                        <p class="text-sm text-gray-500">对心内科轮转进行评价反馈</p>
-                    </div>
-                    <span class="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded">本周</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- 学习进度概览 -->
-        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-4">学习进度概览</h3>
-
-            <div class="space-y-4">
-                <!-- 轮转进度 -->
-                <div>
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-sm text-gray-600">轮转进度</span>
-                        <span class="text-sm font-medium">8/24 个月</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                        <div class="bg-blue-600 h-2 rounded-full progress-bar" style="width: 33%"></div>
-                    </div>
-                </div>
-
-                <!-- 考核通过率 -->
-                <div>
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-sm text-gray-600">考核通过率</span>
-                        <span class="text-sm font-medium">85%</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                        <div class="bg-green-600 h-2 rounded-full progress-bar" style="width: 85%"></div>
-                    </div>
-                </div>
-
-                <!-- 学分获得 -->
-                <div>
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-sm text-gray-600">学分获得</span>
-                        <span class="text-sm font-medium">45/60 分</span>
-                    </div>
-                    <div class="w-full bg-gray-200 rounded-full h-2">
-                        <div class="bg-purple-600 h-2 rounded-full progress-bar" style="width: 75%"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
+       
     </div>
 
     <!-- 底部Tab导航 -->
@@ -495,13 +402,7 @@
             // 使用真实数据更新界面
             const currentStudent = window.usersData.students[0]; // 张小明
 
-            // 更新培训进度
-            const progressPercentage = currentStudent.trainingProgress.percentage;
-            const circumference = 2 * Math.PI * 42; // 半径42的圆周长
-            const progressBar = document.querySelector('.circular-progress-bar');
-            const offset = circumference - (progressPercentage / 100) * circumference;
-            progressBar.style.strokeDasharray = `${circumference}`;
-            progressBar.style.strokeDashoffset = `${offset}`;
+
 
             // 更新消息未读提示
             updateMessageIndicator();

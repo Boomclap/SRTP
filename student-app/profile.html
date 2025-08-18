@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>个人档案</title>
+    <title>我的档案</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../shared/styles/theme.css">
@@ -143,62 +143,49 @@
             font-size: 0.875rem;
         }
 
-        /* 统计网格优化 */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1.25rem;
-            margin-top: 1.5rem;
-        }
-
-        .stat-item {
-            background: var(--gradient-card);
-            padding: 1.5rem;
-            border-radius: 1rem;
-            text-align: center;
-            border: 1px solid rgba(37, 99, 235, 0.1);
-            box-shadow: var(--shadow-sm);
-            transition: all 0.3s ease;
+        /* 环形进度图样式 */
+        .circular-progress {
             position: relative;
-            overflow: hidden;
+            width: 100px;
+            height: 100px;
         }
 
-        .stat-item::before {
-            content: '';
+        .circular-progress svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .circular-progress-bg {
+            fill: none;
+            stroke: #E5E7EB;
+            stroke-width: 8;
+        }
+
+        .circular-progress-bar {
+            fill: none;
+            stroke: var(--primary-color);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.5s ease;
+        }
+
+        .circular-progress-text {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: var(--gradient-primary);
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
         }
 
-        .stat-item:hover {
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-md);
+        /* 卡片悬浮效果 */
+        .card-hover {
+            transition: all 0.3s ease;
         }
 
-        .stat-item:hover::before {
-            opacity: 0.05;
-        }
-
-        .stat-number {
-            font-size: 2rem;
-            font-weight: 800;
-            color: var(--primary-blue);
-            margin-bottom: 0.25rem;
-            position: relative;
-            z-index: 1;
-        }
-
-        .stat-label {
-            font-size: 0.875rem;
-            color: #6b7280;
-            font-weight: 500;
-            position: relative;
-            z-index: 1;
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
         }
 
         /* 成就项目优化 */
@@ -372,11 +359,6 @@
 
         /* 响应式优化 */
         @media (max-width: 640px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-
             .section-card {
                 padding: 1.25rem;
                 border-radius: 1rem;
@@ -452,7 +434,7 @@
         .safe-area-bottom {
             height: 34px;
         }
-        
+
         /* 未读消息红点 */
         .unread-dot {
             position: absolute;
@@ -524,317 +506,152 @@
         </div>
     </div>
 
-    <!-- 页面头部 -->
-    <div class="bg-white border-b border-gray-200">
-        <div class="flex items-center justify-between px-5 py-4">
-            <div class="flex items-center space-x-3">
-                <button onclick="window.location.href='index.html'"
-                    class="w-8 h-8 flex items-center justify-center text-gray-600">
-                    <i class="fas fa-arrow-left"></i>
-                </button>
-                <h1 class="text-xl font-semibold text-gray-900">个人档案</h1>
-            </div>
-            <div class="flex items-center space-x-3">
-                <button id="editBtn" class="w-8 h-8 flex items-center justify-center text-gray-600">
-                    <i class="fas fa-edit"></i>
-                </button>
-                <button class="w-8 h-8 flex items-center justify-center text-gray-600">
-                    <i class="fas fa-share-alt"></i>
-                </button>
+    <!-- 头部导航 -->
+    <div class="bg-white border-b border-gray-200 px-5 py-4 flex items-center justify-between">
+        <button id="backBtn" class="w-8 h-8 flex items-center justify-center">
+            <i class="fas fa-arrow-left text-gray-600"></i>
+        </button>
+        <h1 class="text-lg font-semibold text-gray-900">我的档案</h1>
+        <div class="flex items-center space-x-3">
+            <button onclick="showMoreMenu()" class="w-8 h-8 flex items-center justify-center">
+                <i class="fas fa-ellipsis-v text-gray-600"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 1. 个人信息卡片 (Header) -->
+    <div class="px-5 py-6 bg-white border-b border-gray-100">
+        <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6 card-hover">
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                    张明
+                </div>
+                <div class="flex-1">
+                    <h2 class="text-xl font-bold text-gray-900">张小明</h2>
+                    <p class="text-sm text-gray-600">工号：2024001</p>
+                    <p class="text-sm text-blue-600">当前所属科室：心内科</p>
+                    <p class="text-sm text-gray-500">学员类别：社会人</p>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- 档案状态与统计概览 -->
-    <div class="px-5 py-6 bg-white border-b border-gray-100">
-        <div class="flex items-center justify-between mb-6">
+    <!-- 2. 审核状态栏 (Global Status Bar) -->
+    <div class="px-5 py-4 bg-white border-b border-gray-100">
+        <div id="statusBar" class="flex items-center justify-between p-4 rounded-xl transition-all duration-300">
             <div class="flex items-center gap-3">
-                <div
-                    class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
                     <i class="fas fa-clipboard-check text-white text-lg"></i>
                 </div>
                 <div>
                     <span class="text-lg font-semibold text-gray-800">档案审核状态</span>
-                    <p class="text-sm text-gray-500">当前档案的审核进度</p>
+                    <p class="text-sm text-gray-500" id="statusDescription">信息已同步</p>
                 </div>
             </div>
-            <span id="archiveStatus" class="status-badge status-pending">
-                <i class="fas fa-clock"></i>
-                待审核
+            <span id="archiveStatus" class="status-badge status-approved">
+                <i class="fas fa-check-circle"></i>
+                已同步
             </span>
         </div>
+    </div>
 
-        <!-- 快速统计 -->
-        <div class="stats-grid">
-            <div class="stat-item">
-                <div class="flex items-center justify-center mb-2">
-                    <i class="fas fa-trophy text-blue-500 text-xl"></i>
+    <!-- 3. 核心指标摘要 (Key Metrics) -->
+    <div class="px-5 py-4 bg-gray-50">
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600">结业考试</p>
+                        <p class="text-lg font-bold text-green-600">已通过 ✅</p>
+                    </div>
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-green-600"></i>
+                    </div>
                 </div>
-                <div class="stat-number" id="totalAchievements">12</div>
-                <div class="stat-label">教学成果总数</div>
             </div>
-            <div class="stat-item">
-                <div class="flex items-center justify-center mb-2">
-                    <i class="fas fa-clock text-blue-500 text-xl"></i>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600">执医考试</p>
+                        <p class="text-lg font-bold text-orange-600">部分通过 ⚠️</p>
+                    </div>
+                    <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user-md text-orange-600"></i>
+                    </div>
                 </div>
-                <div class="stat-number" id="activityHours">156</div>
-                <div class="stat-label">教学活动时长</div>
             </div>
         </div>
     </div>
 
-    <!-- 主内容区域 -->
-    <div class="px-5 py-6 space-y-6">
-        <!-- 基本信息 -->
-        <div class="section-card">
-            <h2 class="section-title">
-                <i class="fas fa-user-circle"></i>
-                个人基本信息
-            </h2>
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm text-gray-600 mb-1">姓名</label>
-                    <input type="text" id="name" class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50"
-                        readonly>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600 mb-1">工号</label>
-                    <input type="text" id="employeeId" class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50"
-                        readonly>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600 mb-1">性别</label>
-                    <input type="text" id="gender" class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50"
-                        readonly>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600 mb-1">学员类别</label>
-                    <input type="text" id="studentType" class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50"
-                        readonly>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600 mb-1">培训开始时间</label>
-                    <input type="text" id="trainingStartDate"
-                        class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600 mb-1">培训结束时间</label>
-                    <input type="text" id="trainingEndDate"
-                        class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
-                </div>
-            </div>
-        </div>
-
-        <!-- 执业医师通过情况 -->
-        <div class="section-card">
-            <h2 class="section-title">
-                <i class="fas fa-user-md"></i>
-                执业医师通过情况
-            </h2>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm text-gray-600 mb-1">考试总体状态</label>
-                    <input type="text" id="examOverallStatus"
-                        class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
-                </div>
-                <div id="failedExamDetails" class="hidden">
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm text-gray-600 mb-1">技能操作状态</label>
-                            <input type="text" id="skillStatus"
-                                class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
-                        </div>
-                        <div>
-                            <label class="block text-sm text-gray-600 mb-1">理论知识状态</label>
-                            <input type="text" id="theoryStatus"
-                                class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
-                        </div>
+    <!-- 4. 功能模块导航 (Navigation Cards) -->
+    <div class="px-5 py-6 space-y-4">
+        <!-- 基本信息卡片 -->
+        <div class="section-card card-hover cursor-pointer" onclick="navigateToBasicInfo()">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-user text-white text-lg"></i>
                     </div>
-                    <div class="mt-4 grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm text-gray-600 mb-1">总考试次数</label>
-                            <input type="text" id="totalExamCount"
-                                class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
-                        </div>
-                        <div>
-                            <label class="block text-sm text-gray-600 mb-1">入培后考试次数</label>
-                            <input type="text" id="postTrainingExamCount"
-                                class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 结业考试情况 -->
-        <div class="section-card">
-            <h2 class="section-title">
-                <i class="fas fa-graduation-cap"></i>
-                结业考试情况
-            </h2>
-            <div>
-                <label class="block text-sm text-gray-600 mb-1">是否通过</label>
-                <input type="text" id="graduationExamStatus"
-                    class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
-            </div>
-            <div id="graduationExamPassedDetails" class="mt-4 hidden">
-                <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-sm text-gray-600 mb-1">是否首考通过</label>
-                        <input type="text" id="firstExamPass"
-                            class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
-                    </div>
-                    <div id="subsequentExamDetails" class="hidden">
-                        <label class="block text-sm text-gray-600 mb-1">结业后第几年</label>
-                        <input type="text" id="graduationYear"
-                            class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
+                        <h3 class="text-lg font-semibold text-gray-900">基本信息</h3>
+                        <p class="text-sm text-gray-500">个人资料、教育背景、培训信息</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-full">单位：某某医院</span>
+                            <span class="text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">学历：硕士</span>
+                        </div>
                     </div>
                 </div>
-                <div id="subsequentExamScore" class="mt-4 hidden">
-                    <label class="block text-sm text-gray-600 mb-1">通过分数</label>
-                    <input type="text" id="graduationExamScore"
-                        class="w-full p-3 border border-gray-200 rounded-lg bg-gray-50" readonly>
+                <div class="flex items-center gap-2">
+                    <span id="basicInfoStatus" class="text-xs text-gray-400"></span>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
                 </div>
             </div>
         </div>
 
-        <!-- 教学成果展示 -->
-        <div class="section-card">
-            <h2 class="section-title">
-                <i class="fas fa-trophy"></i>
-                教学成果分类展示
-            </h2>
-
-            <!-- 成果分类标签 -->
-            <div class="flex flex-wrap gap-3 mb-8">
-                <button class="achievement-tab active" data-tab="papers">
-                    <i class="fas fa-file-alt"></i>
-                    <span>教学论文</span>
-                    <span class="ml-2 px-2 py-0.5 bg-white bg-opacity-20 rounded-full text-xs"
-                        id="papers-tab-count">0</span>
-                </button>
-                <button class="achievement-tab" data-tab="projects">
-                    <i class="fas fa-project-diagram"></i>
-                    <span>课题研究</span>
-                    <span class="ml-2 px-2 py-0.5 bg-gray-100 rounded-full text-xs" id="projects-tab-count">0</span>
-                </button>
-                <button class="achievement-tab" data-tab="awards">
-                    <i class="fas fa-award"></i>
-                    <span>获奖情况</span>
-                    <span class="ml-2 px-2 py-0.5 bg-gray-100 rounded-full text-xs" id="awards-tab-count">0</span>
-                </button>
-                <button class="achievement-tab" data-tab="conferences">
-                    <i class="fas fa-users"></i>
-                    <span>参会记录</span>
-                    <span class="ml-2 px-2 py-0.5 bg-gray-100 rounded-full text-xs" id="conferences-tab-count">0</span>
-                </button>
-            </div>
-
-            <!-- 教学论文 -->
-            <div id="papers-content" class="achievement-content">
-                <div class="flex justify-between items-center mb-6">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-file-alt text-white text-sm"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-800">教学论文</h3>
+        <!-- 学业成就卡片 -->
+        <div class="section-card card-hover cursor-pointer" onclick="navigateToAchievements()">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-trophy text-white text-lg"></i>
                     </div>
-                    <span class="text-sm text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full font-medium"
-                        id="papers-count">0 篇</span>
-                </div>
-                <div id="papersList" class="space-y-4"></div>
-                <div id="papers-empty" class="text-center py-12 text-gray-500 hidden">
-                    <i class="fas fa-file-alt text-4xl mb-4 opacity-30"></i>
-                    <p>暂无教学论文记录</p>
-                </div>
-            </div>
-
-            <!-- 课题研究 -->
-            <div id="projects-content" class="achievement-content hidden">
-                <div class="flex justify-between items-center mb-6">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-project-diagram text-white text-sm"></i>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">学业成就</h3>
+                        <p class="text-sm text-gray-500">论文、课题、奖项、参会记录</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-xs text-purple-600 bg-purple-50 px-2 py-1 rounded-full">论文(2)</span>
+                            <span class="text-xs text-indigo-600 bg-indigo-50 px-2 py-1 rounded-full">课题(1)</span>
+                            <span class="text-xs text-pink-600 bg-pink-50 px-2 py-1 rounded-full">奖项(3)</span>
                         </div>
-                        <h3 class="text-lg font-semibold text-gray-800">课题研究</h3>
                     </div>
-                    <span class="text-sm text-purple-600 bg-purple-50 px-3 py-1.5 rounded-full font-medium"
-                        id="projects-count">0 项</span>
                 </div>
-                <div id="projectsList" class="space-y-4"></div>
-                <div id="projects-empty" class="text-center py-12 text-gray-500 hidden">
-                    <i class="fas fa-project-diagram text-4xl mb-4 opacity-30"></i>
-                    <p>暂无课题研究记录</p>
-                </div>
-            </div>
-
-            <!-- 获奖情况 -->
-            <div id="awards-content" class="achievement-content hidden">
-                <div class="flex justify-between items-center mb-6">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-8 h-8 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-award text-white text-sm"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-800">获奖情况</h3>
-                    </div>
-                    <span class="text-sm text-yellow-600 bg-yellow-50 px-3 py-1.5 rounded-full font-medium"
-                        id="awards-count">0 项</span>
-                </div>
-                <div id="awardsList" class="space-y-4"></div>
-                <div id="awards-empty" class="text-center py-12 text-gray-500 hidden">
-                    <i class="fas fa-award text-4xl mb-4 opacity-30"></i>
-                    <p>暂无获奖记录</p>
-                </div>
-            </div>
-
-            <!-- 参会记录 -->
-            <div id="conferences-content" class="achievement-content hidden">
-                <div class="flex justify-between items-center mb-6">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center">
-                            <i class="fas fa-users text-white text-sm"></i>
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-800">参会记录</h3>
-                    </div>
-                    <span class="text-sm text-green-600 bg-green-50 px-3 py-1.5 rounded-full font-medium"
-                        id="conferences-count">0 次</span>
-                </div>
-                <div id="conferencesList" class="space-y-4"></div>
-                <div id="conferences-empty" class="text-center py-12 text-gray-500 hidden">
-                    <i class="fas fa-users text-4xl mb-4 opacity-30"></i>
-                    <p>暂无参会记录</p>
+                <div class="flex items-center gap-2">
+                    <span id="achievementStatus" class="text-xs text-gray-400"></span>
+                    <i class="fas fa-chevron-right text-gray-400"></i>
                 </div>
             </div>
         </div>
 
-        <!-- 审核未通过原因 -->
-        <div id="rejectionReasonSection" class="section-card border-red-200 hidden">
-            <h2 class="section-title text-red-600">
-                <i class="fas fa-exclamation-triangle"></i>
-                审核未通过原因
-            </h2>
-            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
-                <p class="text-sm text-red-700" id="rejectionReason"></p>
-            </div>
-        </div>
-
-        <!-- 操作提示卡片 -->
-        <div class="section-card bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
-            <div class="flex items-center gap-4">
-                <div
-                    class="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
-                    <i class="fas fa-lightbulb text-white text-lg"></i>
+        <!-- 考核情况卡片 -->
+        <div class="section-card card-hover cursor-pointer" onclick="navigateToExamStatus()">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-clipboard-check text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">考核情况</h3>
+                        <p class="text-sm text-gray-500">结业考试、执业医师考试状态</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">结业：85分</span>
+                            <span class="text-xs text-orange-600 bg-orange-50 px-2 py-1 rounded-full">执医：部分通过</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="flex-1">
-                    <h3 class="font-semibold text-gray-800 mb-1">温馨提示</h3>
-                    <p class="text-sm text-gray-600">请确保所有信息准确无误，档案提交后将进入审核流程，审核期间无法修改。</p>
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-chevron-right text-gray-400"></i>
                 </div>
             </div>
-        </div>
     </div>
 
     <!-- 底部Tab导航 -->
@@ -877,31 +694,36 @@
                 </div>
                 <div class="p-5">
                     <div class="grid grid-cols-3 gap-4">
-                        <button onclick="window.location.href='../pages/rotation.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/rotation.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">轮转安排</span>
                         </button>
-                        <button onclick="window.location.href='../pages/activities.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/activities.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-chalkboard-teacher text-green-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">教学活动</span>
                         </button>
-                        <button onclick="window.location.href='../pages/exams.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/exams.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-clipboard-check text-purple-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">考核</span>
                         </button>
-                        <button onclick="window.location.href='../pages/communication.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/communication.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-comments text-orange-600 text-xl"></i>
                             </div>
                             <span class="text-sm font-medium text-gray-900">交流记录</span>
                         </button>
-                        <button onclick="window.location.href='../pages/settings.html'" class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
+                        <button onclick="window.location.href='../pages/settings.html'"
+                            class="flex flex-col items-center p-4 rounded-lg hover:bg-gray-50">
                             <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mb-2">
                                 <i class="fas fa-cog text-gray-600 text-xl"></i>
                             </div>
@@ -917,387 +739,148 @@
     <div class="h-20"></div>
 
     <script>
-        // 模拟数据和状态
-        const mockProfileData = {
-            status: 'pending', // saved, pending, approved, rejected
-            basicInfo: {
+        // 模拟数据
+        const mockDashboardData = {
+            archiveStatus: 'rejected', // pending, approved, rejected, saved
+            rejectionReason: '基本信息中的学历证书照片不清晰，请重新上传。',
+            userInfo: {
                 name: '张小明',
-                employeeId: '2023001',
-                gender: '男',
-                studentType: '社会人',
-                trainingStartDate: '2023-09-01',
-                trainingEndDate: '2026-08-31'
+                avatar: '张',
+                description: '内科 · 规培学员',
+                trainingProgress: 33, // 培训进度百分比
+            },
+            metrics: {
+                completedActivities: 42,
+                totalRotations: 12,
+                monthlyScore: 88,
             },
             examStatus: {
-                overallStatus: '未通过',
-                skillStatus: '未通过',
-                theoryStatus: '未通过',
-                totalExamCount: 2,
-                postTrainingExamCount: 1
-            },
-            graduationExam: {
-                status: '未通过',
-                firstExamPass: '否',
-                graduationYear: 1,
-                subsequentExamPassCount: null,
-                graduationExamScore: null
-            },
-            papers: [
-                {
-                    title: '住院医师规范化培训教学方法研究',
-                    publication: '中华医学教育杂志',
-                    publishDate: '2024-03-15',
-                    journalLevel: 'SCI',
-                    isFirstAuthor: '是',
-                    isCorrespondingAuthor: '否',
-                    residencyYear: '规2'
-                }
-            ],
-            projects: [
-                {
-                    name: '基于AI的医学教学辅助系统研究',
-                    type: '教学研究',
-                    date: '2024-01-01',
-                    leader: '李教授',
-                    rank: '第2',
-                    level: '院级',
-                    residencyYear: '规1'
-                }
-            ],
-            awards: [
-                {
-                    name: '优秀住院医师',
-                    issuer: '医院',
-                    date: '2024-01-15',
-                    level: '院级',
-                    residencyYear: '规2'
-                }
-            ],
-            conferences: [
-                {
-                    name: '全国住院医师规范化培训学术会议',
-                    organizer: '中华医学会',
-                    date: '2024-04-15',
-                    hasSpoken: '是',
-                    level: '国家级',
-                    residencyYear: '规1'
-                }
-            ],
-            rejectionReason: '技能操作考试未通过，需要补充相关培训证明材料。'
+                graduation: '未通过',
+                physician: '部分通过' // 通过, 未通过, 部分通过
+            }
         };
 
-        // 更新页面状态
-        function updateProfileStatus(status) {
-            const statusBadge = document.getElementById('archiveStatus');
-            const editBtn = document.getElementById('editBtn');
-            const rejectionReasonSection = document.getElementById('rejectionReasonSection');
-            const failedExamDetails = document.getElementById('failedExamDetails');
-            const graduationExamPassedDetails = document.getElementById('graduationExamPassedDetails');
-            const subsequentExamDetails = document.getElementById('subsequentExamDetails');
-            const subsequentExamScore = document.getElementById('subsequentExamScore');
+        // 更新仪表盘数据
+        function updateDashboard(data) {
+            // 1. 更新个人信息卡片
+            document.getElementById('user-avatar').textContent = data.userInfo.avatar;
+            document.getElementById('user-name').textContent = data.userInfo.name;
+            document.getElementById('user-description').textContent = data.userInfo.description;
 
-            // 状态样式和图标
-            statusBadge.className = `status-badge status-${status}`;
+            // 2. 更新培训进度环
+            const progressRing = document.querySelector('.circular-progress-bar');
+            const circumference = 2 * Math.PI * parseFloat(progressRing.getAttribute('r'));
+            const offset = circumference - (data.userInfo.trainingProgress / 100) * circumference;
+            progressRing.style.strokeDashoffset = offset;
+            document.getElementById('progress-text').textContent = `${data.userInfo.trainingProgress}%`;
 
-            switch (status) {
-                case 'saved':
-                    statusBadge.innerHTML = '<i class="fas fa-save"></i>已保存';
-                    editBtn.style.display = 'block';
-                    rejectionReasonSection.classList.add('hidden');
+            // 3. 更新全局审核状态栏
+            const statusBar = document.getElementById('global-status-bar');
+            const statusText = document.getElementById('status-text');
+            const statusIcon = document.getElementById('status-icon');
+            statusBar.classList.remove('hidden');
+
+            switch (data.archiveStatus) {
+                case 'approved':
+                    statusBar.className = 'global-status-bar bg-green-50 border-green-200 text-green-800';
+                    statusIcon.className = 'fas fa-check-circle';
+                    statusText.textContent = '档案审核已通过';
                     break;
                 case 'pending':
-                    statusBadge.innerHTML = '<i class="fas fa-clock"></i>待审核';
-                    editBtn.style.display = 'none';
-                    rejectionReasonSection.classList.add('hidden');
-                    break;
-                case 'approved':
-                    statusBadge.innerHTML = '<i class="fas fa-check-circle"></i>已通过';
-                    editBtn.style.display = 'none';
-                    rejectionReasonSection.classList.add('hidden');
+                    statusBar.className = 'global-status-bar bg-blue-50 border-blue-200 text-blue-800';
+                    statusIcon.className = 'fas fa-clock';
+                    statusText.textContent = '档案已提交，正在审核中...';
                     break;
                 case 'rejected':
-                    statusBadge.innerHTML = '<i class="fas fa-times-circle"></i>未通过';
-                    editBtn.style.display = 'block';
-                    rejectionReasonSection.classList.remove('hidden');
-                    document.getElementById('rejectionReason').textContent = mockProfileData.rejectionReason;
+                    statusBar.className = 'global-status-bar bg-red-50 border-red-200 text-red-800';
+                    statusIcon.className = 'fas fa-exclamation-triangle';
+                    statusText.textContent = `档案审核未通过：${data.rejectionReason}`;
+                    break;
+                case 'saved':
+                default:
+                    statusBar.className = 'global-status-bar bg-yellow-50 border-yellow-200 text-yellow-800';
+                    statusIcon.className = 'fas fa-save';
+                    statusText.textContent = '档案已保存为草稿，尚未提交';
                     break;
             }
 
-            // 填充基本信息
-            document.getElementById('name').value = mockProfileData.basicInfo.name;
-            document.getElementById('employeeId').value = mockProfileData.basicInfo.employeeId;
-            document.getElementById('gender').value = mockProfileData.basicInfo.gender;
-            document.getElementById('studentType').value = mockProfileData.basicInfo.studentType;
-            document.getElementById('trainingStartDate').value = mockProfileData.basicInfo.trainingStartDate;
-            document.getElementById('trainingEndDate').value = mockProfileData.basicInfo.trainingEndDate;
+            // 4. 更新关键指标
+            document.getElementById('metric-activities').textContent = data.metrics.completedActivities;
+            document.getElementById('metric-rotations').textContent = data.metrics.totalRotations;
+            document.getElementById('metric-score').textContent = data.metrics.monthlyScore;
 
-            // 执业医师通过情况
-            document.getElementById('examOverallStatus').value = mockProfileData.examStatus.overallStatus;
-            if (mockProfileData.examStatus.overallStatus === '未通过') {
-                failedExamDetails.classList.remove('hidden');
-                document.getElementById('skillStatus').value = mockProfileData.examStatus.skillStatus;
-                document.getElementById('theoryStatus').value = mockProfileData.examStatus.theoryStatus;
-                document.getElementById('totalExamCount').value = mockProfileData.examStatus.totalExamCount;
-                document.getElementById('postTrainingExamCount').value = mockProfileData.examStatus.postTrainingExamCount;
-            }
+            // 5. 更新考核状态导航卡片
+            const graduationStatusEl = document.getElementById('graduation-exam-status');
+            const physicianStatusEl = document.getElementById('physician-exam-status');
 
-            // 结业考试情况
-            document.getElementById('graduationExamStatus').value = mockProfileData.graduationExam.status;
-            if (mockProfileData.graduationExam.status === '通过') {
-                graduationExamPassedDetails.classList.remove('hidden');
-                document.getElementById('firstExamPass').value = mockProfileData.graduationExam.firstExamPass;
+            graduationStatusEl.textContent = `结业：${data.examStatus.graduation}`;
+            physicianStatusEl.textContent = `执医：${data.examStatus.physician}`;
 
-                if (mockProfileData.graduationExam.firstExamPass === '否') {
-                    subsequentExamDetails.classList.remove('hidden');
-                    subsequentExamScore.classList.remove('hidden');
-                    document.getElementById('graduationYear').value = mockProfileData.graduationExam.graduationYear;
-                    document.getElementById('graduationExamScore').value = mockProfileData.graduationExam.graduationExamScore;
-                }
-            }
-
-            // 个人成果
-            renderAchievements('papers', mockProfileData.papers);
-            renderAchievements('projects', mockProfileData.projects);
-            renderAchievements('awards', mockProfileData.awards);
-            renderAchievements('conferences', mockProfileData.conferences);
-        }
-
-        // 渲染成果列表
-        function renderAchievements(type, data) {
-            const container = document.getElementById(`${type}List`);
-            const emptyElement = document.getElementById(`${type}-empty`);
-
-            if (data.length === 0) {
-                container.innerHTML = '';
-                emptyElement.classList.remove('hidden');
+            if (data.examStatus.graduation === '通过') {
+                graduationStatusEl.className = 'text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full';
             } else {
-                emptyElement.classList.add('hidden');
-                container.innerHTML = data.map((item, index) => {
-                    let details = '';
-                    let iconClass = '';
-                    let levelColor = '';
-
-                    switch (type) {
-                        case 'papers':
-                            details = `${item.publication} · ${item.publishDate} · ${item.journalLevel} · ${item.isFirstAuthor ? '第一作者' : '非第一作者'}`;
-                            iconClass = 'fas fa-file-alt';
-                            levelColor = item.journalLevel === 'SCI' ? 'text-red-600 bg-red-50' : 'text-blue-600 bg-blue-50';
-                            break;
-                        case 'projects':
-                            details = `${item.type} · ${item.date} · ${item.level} · 参与排名: ${item.rank}`;
-                            iconClass = 'fas fa-project-diagram';
-                            levelColor = item.level.includes('国家') ? 'text-red-600 bg-red-50' :
-                                item.level.includes('省') ? 'text-orange-600 bg-orange-50' : 'text-blue-600 bg-blue-50';
-                            break;
-                        case 'awards':
-                            details = `${item.issuer} · ${item.date} · ${item.level}`;
-                            iconClass = 'fas fa-award';
-                            levelColor = item.level.includes('国家') ? 'text-red-600 bg-red-50' :
-                                item.level.includes('省') ? 'text-orange-600 bg-orange-50' : 'text-blue-600 bg-blue-50';
-                            break;
-                        case 'conferences':
-                            details = `${item.organizer} · ${item.date} · ${item.level} · ${item.hasSpoken === '是' ? '有发言' : '无发言'}`;
-                            iconClass = 'fas fa-users';
-                            levelColor = item.level.includes('国家') ? 'text-red-600 bg-red-50' :
-                                item.level.includes('省') ? 'text-orange-600 bg-orange-50' : 'text-blue-600 bg-blue-50';
-                            break;
-                    }
-
-                    return `
-                        <div class="achievement-item" style="animation-delay: ${index * 0.1}s">
-                            <div class="flex items-start gap-4">
-                                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                                    <i class="${iconClass} text-white text-sm"></i>
-                                </div>
-                                <div class="flex-1 min-w-0">
-                                    <h4 class="font-semibold text-gray-900 mb-2 text-base">${item.title || item.name}</h4>
-                                    <p class="text-sm text-gray-600 mb-3 leading-relaxed">${details}</p>
-                                    <div class="flex flex-wrap gap-2 items-center">
-                                        <span class="text-xs font-medium ${levelColor} px-2.5 py-1 rounded-full">
-                                            ${item.journalLevel || item.level}
-                                        </span>
-                                        <span class="text-xs text-blue-600 bg-blue-50 px-2.5 py-1 rounded-full font-medium">
-                                            住培年级: ${item.residencyYear}
-                                        </span>
-                                        <span class="text-xs text-gray-500 ml-auto">
-                                            ${new Date(item.publishDate || item.date).toLocaleDateString('zh-CN')}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                graduationStatusEl.className = 'text-xs text-red-600 bg-red-50 px-2 py-1 rounded-full';
             }
 
-            // 更新计数
-            const countElement = document.getElementById(`${type}-count`);
-            const tabCountElement = document.getElementById(`${type}-tab-count`);
-            if (countElement) {
-                const unit = type === 'papers' ? '篇' : type === 'projects' ? '项' : type === 'awards' ? '项' : '次';
-                countElement.textContent = `${data.length} ${unit}`;
-            }
-            if (tabCountElement) {
-                tabCountElement.textContent = data.length;
+            if (data.examStatus.physician === '通过') {
+                physicianStatusEl.className = 'text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full';
+            } else if (data.examStatus.physician === '部分通过') {
+                physicianStatusEl.className = 'text-xs text-orange-600 bg-orange-50 px-2 py-1 rounded-full';
+            } else {
+                physicianStatusEl.className = 'text-xs text-red-600 bg-red-50 px-2 py-1 rounded-full';
             }
         }
-
-        // 成果分类标签切换
-        document.querySelectorAll('.achievement-tab').forEach(tab => {
-            tab.addEventListener('click', function () {
-                const tabType = this.dataset.tab;
-
-                // 切换标签状态
-                document.querySelectorAll('.achievement-tab').forEach(t => {
-                    t.classList.remove('active');
-                    // 重置非活跃标签的计数样式
-                    const countSpan = t.querySelector('span:last-child');
-                    if (countSpan) {
-                        countSpan.className = 'ml-2 px-2 py-0.5 bg-gray-100 rounded-full text-xs';
-                    }
-                });
-                this.classList.add('active');
-
-                // 设置活跃标签的计数样式
-                const activeCountSpan = this.querySelector('span:last-child');
-                if (activeCountSpan) {
-                    activeCountSpan.className = 'ml-2 px-2 py-0.5 bg-white bg-opacity-20 rounded-full text-xs';
-                }
-
-                // 切换内容显示
-                document.querySelectorAll('.achievement-content').forEach(content => {
-                    content.classList.add('hidden');
-                });
-
-                // 添加淡入效果
-                const targetContent = document.getElementById(`${tabType}-content`);
-                targetContent.classList.remove('hidden');
-                targetContent.style.opacity = '0';
-                targetContent.style.transform = 'translateY(20px)';
-
-                setTimeout(() => {
-                    targetContent.style.transition = 'all 0.3s ease';
-                    targetContent.style.opacity = '1';
-                    targetContent.style.transform = 'translateY(0)';
-                }, 10);
-            });
-        });
-
-        // 编辑按钮事件
-        document.getElementById('editBtn').addEventListener('click', function () {
-            window.location.href = 'profile-edit.html';
-        });
 
         // 更多菜单功能
         function showMoreMenu() {
             document.getElementById('moreMenu').classList.remove('hidden');
         }
-        
+
         function hideMoreMenu() {
             document.getElementById('moreMenu').classList.add('hidden');
         }
-        
+
+        // Navigation Functions
+        function navigateToBasicInfo() {
+            window.location.href = 'profile-detail.html';
+        }
+
+        function navigateToAchievements() {
+            window.location.href = 'achievements.html';
+        }
+
+        function navigateToExamStatus() {
+            window.location.href = 'exam-status.html';
+        }
+
         // 点击更多菜单背景关闭
-        document.getElementById('moreMenu').addEventListener('click', function(e) {
+        document.getElementById('moreMenu').addEventListener('click', function (e) {
             if (e.target === this) {
                 hideMoreMenu();
             }
         });
 
-
-
-        // 更新统计数据
-        function updateStatistics() {
-            const totalAchievements = mockProfileData.papers.length +
-                mockProfileData.projects.length +
-                mockProfileData.awards.length +
-                mockProfileData.conferences.length;
-
-            document.getElementById('totalAchievements').textContent = totalAchievements;
-
-            // 模拟教学活动时长计算
-            const activityHours = mockProfileData.conferences.length * 8 +
-                mockProfileData.papers.length * 20 +
-                mockProfileData.projects.length * 40;
-            document.getElementById('activityHours').textContent = activityHours;
-        }
-
         // 添加页面加载动画
         function addLoadingAnimation() {
-            const cards = document.querySelectorAll('.section-card');
+            const cards = document.querySelectorAll('.card-hover');
             cards.forEach((card, index) => {
                 card.style.opacity = '0';
-                card.style.transform = 'translateY(30px)';
-
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = `all 0.5s cubic-bezier(0.4, 0, 0.2, 1) ${index * 80}ms`;
                 setTimeout(() => {
-                    card.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
                     card.style.opacity = '1';
                     card.style.transform = 'translateY(0)';
-                }, index * 100);
-            });
-        }
-
-        // 添加统计数字动画
-        function animateNumbers() {
-            const numbers = document.querySelectorAll('.stat-number');
-            numbers.forEach(number => {
-                const target = parseInt(number.textContent);
-                let current = 0;
-                const increment = target / 30;
-                const timer = setInterval(() => {
-                    current += increment;
-                    if (current >= target) {
-                        current = target;
-                        clearInterval(timer);
-                    }
-                    number.textContent = Math.floor(current);
                 }, 50);
             });
         }
 
-        // 添加成就项目的悬停效果
-        function addHoverEffects() {
-            document.addEventListener('mouseover', function (e) {
-                if (e.target.closest('.achievement-item')) {
-                    const item = e.target.closest('.achievement-item');
-                    item.style.transform = 'translateX(8px) translateY(-2px)';
-                }
-            });
-
-            document.addEventListener('mouseout', function (e) {
-                if (e.target.closest('.achievement-item')) {
-                    const item = e.target.closest('.achievement-item');
-                    item.style.transform = 'translateX(0) translateY(0)';
-                }
-            });
-        }
-
-        // 添加滚动时的视差效果
-        function addScrollEffects() {
-            window.addEventListener('scroll', function () {
-                const scrolled = window.pageYOffset;
-                const header = document.querySelector('.bg-white.border-b');
-
-                if (scrolled > 50) {
-                    header.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
-                } else {
-                    header.style.boxShadow = 'none';
-                }
-            });
-        }
-
-        // 初始化页面状态
+        // 初始化页面
         document.addEventListener('DOMContentLoaded', function () {
-            updateProfileStatus(mockProfileData.status);
-            updateStatistics();
+            updateDashboard(mockDashboardData);
+            addLoadingAnimation();
 
-            // 延迟执行动画，确保页面完全加载
-            setTimeout(() => {
-                addLoadingAnimation();
-                animateNumbers();
-                addHoverEffects();
-                addScrollEffects();
-            }, 100);
+            // 返回按钮
+            document.getElementById('backBtn').addEventListener('click', () => window.history.back());
         });
     </script>
 </body>

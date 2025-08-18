@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>带教老师APP - 个人档案</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        .safe-area-bottom {
+            height: 34px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans theme-teacher">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 主内容区域 -->
+    <div id="app-container" class="pb-24">
+        <div class="p-5">
+            <!-- 个人信息卡片 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-tie text-green-600 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900" id="teacherName">李教授</h2>
+                            <p class="text-gray-600" id="teacherTitle">主任医师 · 心内科</p>
+                            <p class="text-sm text-gray-500 mt-1">工号：<span id="teacherId">T001</span></p>
+                        </div>
+                    </div>
+                    <button class="text-green-600 hover:text-green-700">
+                        <i class="fas fa-edit"></i> 编辑
+                    </button>
+                </div>
+            </div>
+
+            <!-- 教学业绩 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">教学业绩</h3>
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-6" id="achievements-tabs">
+                        <button class="tab-button active" onclick="switchTab('papers')">论文</button>
+                        <button class="tab-button" onclick="switchTab('projects')">课题</button>
+                        <button class="tab-button" onclick="switchTab('awards')">奖项</button>
+                        <button class="tab-button" onclick="switchTab('courses')">课程</button>
+                    </nav>
+                </div>
+                <div id="achievements-content" class="mt-4 space-y-3">
+                    <!-- 内容将由JS动态加载 -->
+                </div>
+            </div>
+
+            <!-- 教学工作量统计 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">教学工作量</h3>
+                <div id="workload-stats">
+                    <!-- 内容将由JS动态加载 -->
+                </div>
+            </div>
+
+            <!-- 学员评价汇总 -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">学员评价汇总</h3>
+                <div id="feedback-summary">
+                    <!-- 内容将由JS动态加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部Tab导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+        <div class="flex justify-around py-2">
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='index.html'">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs font-medium">首页</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-green-600">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-xs">档案</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='students.html'">
+                <i class="fas fa-users text-lg mb-1"></i>
+                <span class="text-xs">学员</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400" onclick="window.location.href='ai-assistant.html'">
+                <i class="fas fa-robot text-lg mb-1"></i>
+                <span class="text-xs">AI助手</span>
+            </button>
+        </div>
+        <div class="safe-area-bottom"></div>
+    </nav>
+
+    <script src="../shared/data/users.js"></script>
+    <script src="../shared/data/achievements.js"></script>
+    <script src="../shared/utils/common.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const teacherId = 'T001'; // 模拟当前登录的教师ID
+            loadTeacherProfile(teacherId);
+            switchTab('papers'); // 默认显示论文
+        });
+
+        function loadTeacherProfile(teacherId) {
+            const teacher = usersData.teachers.find(t => t.id === teacherId);
+            if (!teacher) return;
+
+            // 加载个人信息
+            document.getElementById('teacherName').textContent = teacher.name;
+            document.getElementById('teacherTitle').textContent = `${teacher.title} · ${teacher.department}`;
+            document.getElementById('teacherId').textContent = teacher.id;
+
+            // 加载教学工作量
+            renderWorkloadStats(teacher.teachingLoad);
+
+            // 加载学员评价
+            renderFeedbackSummary(teacher.feedbackSummary);
+        }
+
+        function switchTab(category) {
+            // 更新Tab样式
+            document.querySelectorAll('#achievements-tabs .tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            document.querySelector(`#achievements-tabs .tab-button[onclick="switchTab('${category}')"]`).classList.add('active');
+
+            // 加载内容
+            const teacherId = 'T001';
+            const achievements = achievementsData.find(a => a.teacherId === teacherId);
+            if (achievements) {
+                renderAchievements(achievements[category], category);
+            }
+        }
+
+        function renderAchievements(items, category) {
+            const container = document.getElementById('achievements-content');
+            if (!items || items.length === 0) {
+                container.innerHTML = `<div class="text-center py-4 text-gray-500">暂无内容</div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                return `
+                    <div class="p-3 bg-gray-50 rounded-lg">
+                        <p class="font-medium text-gray-900">${item.title}</p>
+                        <p class="text-sm text-gray-500 mt-1">${item.journal || item.source || item.level || item.platform} · ${item.date}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderWorkloadStats(stats) {
+            const container = document.getElementById('workload-stats');
+            container.innerHTML = `
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center p-3 bg-green-50 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600">${stats.currentMonth}</div>
+                        <div class="text-sm text-gray-500">本月学时</div>
+                    </div>
+                    <div class="text-center p-3 bg-blue-50 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600">${stats.total}</div>
+                        <div class="text-sm text-gray-500">总学时</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFeedbackSummary(summary) {
+            const container = document.getElementById('feedback-summary');
+            container.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-yellow-500 flex items-center">
+                            ${summary.averageScore} <i class="fas fa-star text-yellow-400 ml-1"></i>
+                        </div>
+                        <div class="text-sm text-gray-500">综合评分</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600">${summary.totalReviews}</div>
+                        <div class="text-sm text-gray-500">评价总数</div>
+                    </div>
+                    <button class="text-green-600 hover:text-green-700">查看详情</button>
+                </div>
+            `;
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>考核情况</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .status-passed {
+            color: #10b981;
+            background-color: #d1fae5;
+        }
+
+        .status-failed {
+            color: #ef4444;
+            background-color: #fee2e2;
+        }
+
+        .status-partial {
+            color: #f59e0b;
+            background-color: #fef3c7;
+        }
+    </style>
+</head>
+
+<body class="pb-20">
+    <!-- 顶部导航栏 -->
+    <header class="fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-10 header-shadow">
+        <div class="safe-area-top"></div>
+        <div class="px-5 py-4 flex items-center justify-between">
+            <button id="backBtn" class="w-8 h-8 flex items-center justify-center text-gray-600"><i class="fas fa-arrow-left"></i></button>
+            <h1 class="text-lg font-semibold text-gray-800">考核情况</h1>
+            <div class="w-8"></div> <!-- 占位符 -->
+        </div>
+    </header>
+
+    <div class="pt-24 px-4 space-y-6">
+        <!-- 结业考试 -->
+        <div class="section-card">
+            <h2 class="section-title"><i class="fas fa-graduation-cap"></i>结业考试</h2>
+            <div id="graduationExamContent" class="space-y-3">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+
+        <!-- 执业医师资格考试 -->
+        <div class="section-card">
+            <h2 class="section-title"><i class="fas fa-user-md"></i>执业医师资格考试</h2>
+            <div id="physicianExamContent" class="space-y-3">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mockExamData = {
+            graduationExam: {
+                status: '已通过',
+                score: 85,
+                date: '2025-06-10',
+                details: [
+                    { name: '理论考试', score: 88, status: '通过' },
+                    { name: '技能操作', score: 82, status: '通过' },
+                ]
+            },
+            physicianExam: {
+                status: '部分通过',
+                date: '2024-11-20',
+                details: [
+                    { name: '临床实践技能', score: null, status: '通过' },
+                    { name: '医学综合笔试', score: null, status: '未通过' },
+                ]
+            }
+        };
+
+        function renderExamDetails(containerId, examData) {
+            const container = document.getElementById(containerId);
+            let statusClass = '';
+            if (examData.status === '已通过') statusClass = 'status-passed';
+            else if (examData.status === '未通过') statusClass = 'status-failed';
+            else statusClass = 'status-partial';
+
+            let html = `<div class="flex justify-between items-center">
+                            <span class="font-medium text-gray-700">总状态</span>
+                            <span class="px-2 py-1 text-sm font-semibold rounded-full ${statusClass}">${examData.status}</span>
+                        </div>`;
+            
+            if (examData.score) {
+                 html += `<div class="flex justify-between items-center">
+                            <span class="text-gray-600">总分</span>
+                            <span class="font-mono text-gray-800">${examData.score}</span>
+                        </div>`;
+            }
+
+            html += `<div class="flex justify-between items-center">
+                        <span class="text-gray-600">考试日期</span>
+                        <span class="text-gray-800">${examData.date}</span>
+                    </div>`;
+
+            if (examData.details && examData.details.length > 0) {
+                html += '<hr class="my-2">';
+                examData.details.forEach(detail => {
+                    html += `<div class="flex justify-between items-center">
+                                <span class="text-gray-600">- ${detail.name}</span>
+                                <span class="text-gray-800">${detail.score || detail.status}</span>
+                             </div>`;
+                });
+            }
+
+            container.innerHTML = html;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            renderExamDetails('graduationExamContent', mockExamData.graduationExam);
+            renderExamDetails('physicianExamContent', mockExamData.physicianExam);
+
+            document.getElementById('backBtn').addEventListener('click', () => window.history.back());
+        });
+    </script>
+</body>
+
+</html>

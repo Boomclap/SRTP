@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学员APP - 交流记录</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        :root {
+            --primary-color: #2563EB;
+            --primary-light: #3B82F6;
+            --primary-dark: #1D4ED8;
+        }
+
+        /* 时间轴样式 */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0.75rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #E5E7EB, #D1D5DB);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.75rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #E5E7EB;
+            z-index: 1;
+        }
+
+        .timeline-item.approved::before {
+            border-color: #10B981;
+            background: #10B981;
+        }
+
+        .timeline-item.pending::before {
+            border-color: #F59E0B;
+            background: #F59E0B;
+            animation: pulse 2s infinite;
+        }
+
+        .timeline-item.rejected::before {
+            border-color: #EF4444;
+            background: #EF4444;
+        }
+
+        /* 照片网格样式 */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 0.5rem;
+            max-width: 300px;
+        }
+
+        .photo-item {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #F3F4F6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .photo-item:hover {
+            transform: scale(1.05);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 状态标签样式 */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .status-approved {
+            background: #DCFCE7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .status-rejected {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        /* 表单样式 */
+        .form-floating {
+            position: relative;
+        }
+
+        .form-floating input,
+        .form-floating textarea,
+        .form-floating select {
+            width: 100%;
+            padding: 1rem 0.75rem 0.5rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 0.5rem;
+            background: white;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-floating input:focus,
+        .form-floating textarea:focus,
+        .form-floating select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-floating label {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            font-size: 0.875rem;
+            color: #6B7280;
+            pointer-events: none;
+            transition: all 0.2s;
+        }
+
+        .form-floating input:focus + label,
+        .form-floating textarea:focus + label,
+        .form-floating select:focus + label,
+        .form-floating input:not(:placeholder-shown) + label,
+        .form-floating textarea:not(:placeholder-shown) + label,
+        .form-floating select:not([value=""]) + label {
+            top: 0.25rem;
+            font-size: 0.75rem;
+            color: var(--primary-color);
+        }
+
+        /* 照片上传区域 */
+        .photo-upload {
+            border: 2px dashed #D1D5DB;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .photo-upload:hover {
+            border-color: var(--primary-color);
+            background: #F8FAFC;
+        }
+
+        .photo-upload.dragover {
+            border-color: var(--primary-color);
+            background: #EFF6FF;
+        }
+
+        /* 标签输入样式 */
+        .tag-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 0.5rem;
+            min-height: 2.5rem;
+        }
+
+        .tag-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.5rem;
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .tag-item button {
+            margin-left: 0.25rem;
+            color: #6B7280;
+            cursor: pointer;
+        }
+
+        /* 模态框样式 */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 1rem;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        .modal.show .modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans theme-student">
+    <!-- iOS状态栏 -->
+    <div class="flex justify-between items-center px-6 py-2 bg-black text-white text-sm font-medium">
+        <span>9:41</span>
+        <div class="flex items-center space-x-1">
+            <i class="fas fa-signal text-xs"></i>
+            <i class="fas fa-wifi text-xs"></i>
+            <i class="fas fa-battery-three-quarters text-xs"></i>
+        </div>
+    </div>
+
+    <!-- 顶部导航 -->
+    <div class="bg-white border-b border-gray-200 px-5 py-4">
+        <div class="flex items-center justify-between">
+            <button onclick="goBack()" class="w-8 h-8 flex items-center justify-center text-gray-600">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h1 class="text-lg font-semibold text-gray-900">交流记录</h1>
+            <button onclick="showAddForm()" class="w-8 h-8 flex items-center justify-center text-blue-600">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- 统计概览 -->
+    <div class="bg-white mx-5 mt-4 rounded-xl p-4 shadow-sm border border-gray-100">
+        <div class="grid grid-cols-4 gap-4 text-center">
+            <div>
+                <div class="text-xl font-bold text-blue-600" id="totalRecords">0</div>
+                <div class="text-xs text-gray-500">总记录</div>
+            </div>
+            <div>
+                <div class="text-xl font-bold text-green-600" id="approvedRecords">0</div>
+                <div class="text-xs text-gray-500">已通过</div>
+            </div>
+            <div>
+                <div class="text-xl font-bold text-orange-600" id="pendingRecords">0</div>
+                <div class="text-xs text-gray-500">待审核</div>
+            </div>
+            <div>
+                <div class="text-xl font-bold text-purple-600" id="totalHours">0</div>
+                <div class="text-xs text-gray-500">总时长</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 筛选器 -->
+    <div class="px-5 py-4">
+        <div class="flex items-center space-x-3 overflow-x-auto">
+            <button onclick="filterRecords('all')" class="filter-btn active flex-shrink-0 px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-medium">
+                全部
+            </button>
+            <button onclick="filterRecords('approved')" class="filter-btn flex-shrink-0 px-4 py-2 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">
+                已通过
+            </button>
+            <button onclick="filterRecords('pending')" class="filter-btn flex-shrink-0 px-4 py-2 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">
+                待审核
+            </button>
+            <button onclick="filterRecords('rejected')" class="filter-btn flex-shrink-0 px-4 py-2 bg-gray-100 text-gray-600 rounded-full text-sm font-medium">
+                已拒绝
+            </button>
+        </div>
+    </div>
+
+    <!-- 交流记录时间轴 -->
+    <div class="px-5 pb-24">
+        <div id="communicationTimeline" class="timeline">
+            <!-- 记录项目会通过JavaScript动态加载 -->
+        </div>
+
+        <!-- 空状态 -->
+        <div id="emptyState" class="text-center py-12 hidden">
+            <i class="fas fa-comments text-4xl text-gray-400 mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">暂无交流记录</h3>
+            <p class="text-gray-500 mb-4">开始记录您的学习交流经历吧</p>
+            <button onclick="showAddForm()" class="btn btn-primary">
+                <i class="fas fa-plus mr-2"></i>
+                添加记录
+            </button>
+        </div>
+    </div>
+
+    <!-- 底部Tab导航 -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200">
+        <div class="flex justify-around py-2">
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='index.html'">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs">首页</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='messages.html'">
+                <i class="fas fa-bell text-lg mb-1"></i>
+                <span class="text-xs">消息</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-gray-400"
+                onclick="window.location.href='profile.html'">
+                <i class="fas fa-user text-lg mb-1"></i>
+                <span class="text-xs">我的</span>
+            </button>
+            <button class="flex flex-col items-center py-1 px-4 text-blue-600">
+                <i class="fas fa-comments text-lg mb-1"></i>
+                <span class="text-xs font-medium">交流</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 添加记录模态框 -->
+    <div id="addRecordModal" class="modal">
+        <div class="modal-content w-full max-w-lg mx-4">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900">添加交流记录</h2>
+                    <button onclick="hideAddForm()" class="w-8 h-8 flex items-center justify-center text-gray-500">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="addRecordForm" class="space-y-6">
+                    <!-- 基本信息 -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="form-floating">
+                            <input type="date" id="recordDate" name="date" placeholder=" " required>
+                            <label for="recordDate">交流日期</label>
+                        </div>
+                        <div class="form-floating">
+                            <select id="recordType" name="type" required>
+                                <option value="">请选择</option>
+                                <option value="学习交流">学习交流</option>
+                                <option value="病例讨论">病例讨论</option>
+                                <option value="技能指导">技能指导</option>
+                                <option value="学术讨论">学术讨论</option>
+                            </select>
+                            <label for="recordType">交流类型</label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="form-floating">
+                            <input type="text" id="recordLocation" name="location" placeholder=" " required>
+                            <label for="recordLocation">交流地点</label>
+                        </div>
+                        <div class="form-floating">
+                            <input type="number" id="recordDuration" name="duration" placeholder=" " min="1" max="480" required>
+                            <label for="recordDuration">时长(分钟)</label>
+                        </div>
+                    </div>
+
+                    <!-- 导师信息 -->
+                    <div class="form-floating">
+                        <select id="mentorSelect" name="mentorId" required>
+                            <option value="">请选择导师</option>
+                            <option value="mentor_001">王导师 - 心内科</option>
+                            <option value="mentor_002">赵导师 - 外科</option>
+                            <option value="mentor_003">李导师 - 呼吸科</option>
+                        </select>
+                        <label for="mentorSelect">指导导师</label>
+                    </div>
+
+                    <!-- 交流内容 -->
+                    <div class="form-floating">
+                        <textarea id="recordContent" name="content" placeholder=" " rows="4" required></textarea>
+                        <label for="recordContent">交流内容</label>
+                    </div>
+
+                    <!-- 学习反思 -->
+                    <div class="form-floating">
+                        <textarea id="recordReflection" name="reflection" placeholder=" " rows="3" required></textarea>
+                        <label for="recordReflection">学习反思</label>
+                    </div>
+
+                    <!-- 照片上传 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">相关照片</label>
+                        <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+                            <i class="fas fa-camera text-2xl text-gray-400 mb-2"></i>
+                            <p class="text-gray-600">点击上传照片</p>
+                            <p class="text-xs text-gray-500 mt-1">支持JPG、PNG格式，最多5张</p>
+                        </div>
+                        <input type="file" id="photoInput" accept="image/*" multiple style="display: none;" onchange="handlePhotoUpload(event)">
+                        <div id="photoPreview" class="photo-grid mt-3 hidden"></div>
+                    </div>
+
+                    <!-- 标签 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">标签</label>
+                        <div class="tag-input" id="tagInput" onclick="focusTagInput()">
+                            <input type="text" id="tagInputField" placeholder="输入标签后按回车" 
+                                   style="border: none; outline: none; flex: 1; min-width: 100px;"
+                                   onkeydown="handleTagInput(event)">
+                        </div>
+                    </div>
+
+                    <!-- 提交按钮 -->
+                    <div class="flex space-x-3">
+                        <button type="button" onclick="hideAddForm()" 
+                                class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50">
+                            取消
+                        </button>
+                        <button type="submit" 
+                                class="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                            提交记录
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 记录详情模态框 -->
+    <div id="recordDetailModal" class="modal">
+        <div class="modal-content w-full max-w-lg mx-4">
+            <div id="recordDetailContent">
+                <!-- 详情内容会通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 照片查看模态框 -->
+    <div id="photoViewModal" class="modal">
+        <div class="modal-content">
+            <div class="relative">
+                <img id="photoViewImage" src="" alt="" class="max-w-full max-h-[80vh] object-contain">
+                <button onclick="hidePhotoView()" 
+                        class="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载共享数据和组件 -->
+    <script src="../shared/data/communications.js"></script>
+    <script src="../shared/data/users.js"></script>
+    <script src="../shared/utils/common.js"></script>
+    <script src="../shared/components/html-components.js"></script>
+   
+ <script>
+        // 全局变量
+        let currentFilter = 'all';
+        let communicationRecords = [];
+        let uploadedPhotos = [];
+        let tags = [];
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCommunicationRecords();
+            updateStatistics();
+            
+            // 设置默认日期为今天
+            document.getElementById('recordDate').value = new Date().toISOString().split('T')[0];
+        });
+
+        // 加载交流记录
+        function loadCommunicationRecords() {
+            if (window.communicationsData) {
+                // 获取当前学员的记录
+                const currentStudentId = 'student_001'; // 张小明
+                communicationRecords = window.communicationsData.communicationRecords
+                    .filter(record => record.studentId === currentStudentId)
+                    .sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                renderTimeline();
+            }
+        }
+
+        // 渲染时间轴
+        function renderTimeline() {
+            const timeline = document.getElementById('communicationTimeline');
+            const emptyState = document.getElementById('emptyState');
+            
+            let filteredRecords = communicationRecords;
+            if (currentFilter !== 'all') {
+                filteredRecords = communicationRecords.filter(record => record.status === currentFilter);
+            }
+
+            if (filteredRecords.length === 0) {
+                timeline.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            
+            timeline.innerHTML = filteredRecords.map(record => {
+                const statusClass = `status-${record.status}`;
+                const statusText = getStatusText(record.status);
+                const photos = record.photos || [];
+                
+                return `
+                    <div class="timeline-item ${record.status}" onclick="showRecordDetail('${record.id}')">
+                        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100 cursor-pointer hover:shadow-md transition-shadow">
+                            <!-- 记录头部 -->
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-1">
+                                        <h3 class="font-semibold text-gray-900">${record.type}</h3>
+                                        <span class="status-badge ${statusClass}">${statusText}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">
+                                        ${CommonUtils.formatDate(record.date, 'YYYY年MM月DD日')} · ${record.duration}分钟
+                                    </p>
+                                    <p class="text-sm text-gray-500">
+                                        <i class="fas fa-map-marker-alt mr-1"></i>${record.location}
+                                        <span class="ml-3">
+                                            <i class="fas fa-user-tie mr-1"></i>${record.mentorName}
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-gray-500">${CommonUtils.formatDate(record.submittedAt, 'MM-DD')} 提交</p>
+                                    ${record.reviewedAt ? `<p class="text-xs text-gray-500">${CommonUtils.formatDate(record.reviewedAt, 'MM-DD')} 审核</p>` : ''}
+                                </div>
+                            </div>
+
+                            <!-- 交流内容预览 -->
+                            <div class="mb-3">
+                                <p class="text-sm text-gray-700 line-clamp-2">${CommonUtils.truncateText(record.content, 100)}</p>
+                            </div>
+
+                            <!-- 照片预览 -->
+                            ${photos.length > 0 ? `
+                                <div class="photo-grid mb-3">
+                                    ${photos.slice(0, 4).map(photo => `
+                                        <div class="photo-item" onclick="event.stopPropagation(); showPhotoView('${photo}')">
+                                            <i class="fas fa-image text-gray-400"></i>
+                                        </div>
+                                    `).join('')}
+                                    ${photos.length > 4 ? `
+                                        <div class="photo-item bg-gray-100">
+                                            <span class="text-xs text-gray-600">+${photos.length - 4}</span>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+
+                            <!-- 标签 -->
+                            ${record.tags && record.tags.length > 0 ? `
+                                <div class="flex flex-wrap gap-1 mb-3">
+                                    ${record.tags.slice(0, 3).map(tag => `
+                                        <span class="px-2 py-1 bg-blue-50 text-blue-600 text-xs rounded">#${tag}</span>
+                                    `).join('')}
+                                    ${record.tags.length > 3 ? `<span class="text-xs text-gray-500">+${record.tags.length - 3}</span>` : ''}
+                                </div>
+                            ` : ''}
+
+                            <!-- 导师反馈预览 -->
+                            ${record.mentorFeedback ? `
+                                <div class="bg-gray-50 rounded-lg p-3 mt-3">
+                                    <div class="flex items-center mb-1">
+                                        <i class="fas fa-comment-dots text-gray-400 mr-2"></i>
+                                        <span class="text-sm font-medium text-gray-700">导师反馈</span>
+                                    </div>
+                                    <p class="text-sm text-gray-600">${CommonUtils.truncateText(record.mentorFeedback, 80)}</p>
+                                </div>
+                            ` : ''}
+
+                            <!-- 操作按钮 -->
+                            <div class="flex items-center justify-between mt-3 pt-3 border-t border-gray-100">
+                                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                    <span><i class="fas fa-eye mr-1"></i>查看详情</span>
+                                    ${record.status === 'rejected' ? '<span class="text-red-600"><i class="fas fa-edit mr-1"></i>重新编辑</span>' : ''}
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 更新统计信息
+        function updateStatistics() {
+            if (window.communicationsData) {
+                const stats = window.communicationsData.communicationStats.student_001 || {};
+                
+                document.getElementById('totalRecords').textContent = stats.totalRecords || 0;
+                document.getElementById('approvedRecords').textContent = stats.approvedRecords || 0;
+                document.getElementById('pendingRecords').textContent = stats.pendingRecords || 0;
+                document.getElementById('totalHours').textContent = Math.round((stats.totalHours || 0) / 60) || 0;
+            }
+        }
+
+        // 筛选记录
+        function filterRecords(status) {
+            currentFilter = status;
+            
+            // 更新筛选按钮状态
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-600', 'text-white');
+                btn.classList.add('bg-gray-100', 'text-gray-600');
+            });
+            
+            event.target.classList.remove('bg-gray-100', 'text-gray-600');
+            event.target.classList.add('active', 'bg-blue-600', 'text-white');
+            
+            renderTimeline();
+        }
+
+        // 显示记录详情
+        function showRecordDetail(recordId) {
+            const record = communicationRecords.find(r => r.id === recordId);
+            if (!record) return;
+
+            const modal = document.getElementById('recordDetailModal');
+            const content = document.getElementById('recordDetailContent');
+            
+            const statusClass = `status-${record.status}`;
+            const statusText = getStatusText(record.status);
+            
+            content.innerHTML = `
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-gray-900">交流记录详情</h2>
+                        <button onclick="hideRecordDetail()" class="w-8 h-8 flex items-center justify-center text-gray-500">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <!-- 基本信息 -->
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="text-sm text-gray-600">交流类型</label>
+                                <p class="font-medium">${record.type}</p>
+                            </div>
+                            <div>
+                                <label class="text-sm text-gray-600">状态</label>
+                                <p><span class="status-badge ${statusClass}">${statusText}</span></p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="text-sm text-gray-600">交流日期</label>
+                                <p class="font-medium">${CommonUtils.formatDate(record.date, 'YYYY年MM月DD日')}</p>
+                            </div>
+                            <div>
+                                <label class="text-sm text-gray-600">时长</label>
+                                <p class="font-medium">${record.duration}分钟</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-sm text-gray-600">地点</label>
+                                <p class="font-medium">${record.location}</p>
+                            </div>
+                            <div>
+                                <label class="text-sm text-gray-600">指导导师</label>
+                                <p class="font-medium">${record.mentorName}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 交流内容 -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">交流内容</h3>
+                        <div class="bg-white border border-gray-200 rounded-lg p-4">
+                            <p class="text-gray-700 leading-relaxed">${record.content}</p>
+                        </div>
+                    </div>
+
+                    <!-- 学习反思 -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">学习反思</h3>
+                        <div class="bg-white border border-gray-200 rounded-lg p-4">
+                            <p class="text-gray-700 leading-relaxed">${record.reflection}</p>
+                        </div>
+                    </div>
+
+                    <!-- 相关照片 -->
+                    ${record.photos && record.photos.length > 0 ? `
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-3">相关照片</h3>
+                            <div class="photo-grid">
+                                ${record.photos.map(photo => `
+                                    <div class="photo-item" onclick="showPhotoView('${photo}')">
+                                        <i class="fas fa-image text-gray-400"></i>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- 标签 -->
+                    ${record.tags && record.tags.length > 0 ? `
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-3">标签</h3>
+                            <div class="flex flex-wrap gap-2">
+                                ${record.tags.map(tag => `
+                                    <span class="px-3 py-1 bg-blue-50 text-blue-600 text-sm rounded-full">#${tag}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- 导师反馈 -->
+                    ${record.mentorFeedback ? `
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-3">导师反馈</h3>
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                <div class="flex items-center mb-2">
+                                    <i class="fas fa-user-tie text-blue-600 mr-2"></i>
+                                    <span class="font-medium text-blue-900">${record.mentorName}</span>
+                                    <span class="text-sm text-blue-600 ml-2">${CommonUtils.formatDate(record.reviewedAt, 'MM月DD日')} 反馈</span>
+                                </div>
+                                <p class="text-blue-800 leading-relaxed">${record.mentorFeedback}</p>
+                            </div>
+                        </div>
+                    ` : ''}
+
+                    <!-- 提交信息 -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="text-sm text-gray-600 space-y-1">
+                            <p>提交时间：${record.submittedAt}</p>
+                            ${record.reviewedAt ? `<p>审核时间：${record.reviewedAt}</p>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="flex space-x-3 mt-6">
+                        ${record.status === 'rejected' ? `
+                            <button onclick="editRecord('${record.id}')" 
+                                    class="flex-1 px-4 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                                <i class="fas fa-edit mr-2"></i>重新编辑
+                            </button>
+                        ` : ''}
+                        <button onclick="hideRecordDetail()" 
+                                class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50">
+                            关闭
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.add('show');
+        }
+
+        // 隐藏记录详情
+        function hideRecordDetail() {
+            document.getElementById('recordDetailModal').classList.remove('show');
+        }
+
+        // 显示添加表单
+        function showAddForm() {
+            document.getElementById('addRecordModal').classList.add('show');
+            resetForm();
+        }
+
+        // 隐藏添加表单
+        function hideAddForm() {
+            document.getElementById('addRecordModal').classList.remove('show');
+        }
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('addRecordForm').reset();
+            document.getElementById('recordDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('photoPreview').classList.add('hidden');
+            document.getElementById('photoPreview').innerHTML = '';
+            uploadedPhotos = [];
+            tags = [];
+            updateTagDisplay();
+        }
+
+        // 处理照片上传
+        function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files);
+            const preview = document.getElementById('photoPreview');
+            
+            if (files.length === 0) return;
+            
+            // 限制最多5张照片
+            if (uploadedPhotos.length + files.length > 5) {
+                CommonUtils.showToast('最多只能上传5张照片', 'warning');
+                return;
+            }
+            
+            files.forEach(file => {
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        uploadedPhotos.push({
+                            file: file,
+                            url: e.target.result
+                        });
+                        updatePhotoPreview();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        // 更新照片预览
+        function updatePhotoPreview() {
+            const preview = document.getElementById('photoPreview');
+            
+            if (uploadedPhotos.length === 0) {
+                preview.classList.add('hidden');
+                return;
+            }
+            
+            preview.classList.remove('hidden');
+            preview.innerHTML = uploadedPhotos.map((photo, index) => `
+                <div class="photo-item relative">
+                    <img src="${photo.url}" alt="预览图片" class="w-full h-full object-cover">
+                    <button type="button" onclick="removePhoto(${index})" 
+                            class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center text-xs">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // 移除照片
+        function removePhoto(index) {
+            uploadedPhotos.splice(index, 1);
+            updatePhotoPreview();
+        }
+
+        // 处理标签输入
+        function handleTagInput(event) {
+            if (event.key === 'Enter' || event.key === ',') {
+                event.preventDefault();
+                const input = event.target;
+                const value = input.value.trim();
+                
+                if (value && !tags.includes(value)) {
+                    tags.push(value);
+                    input.value = '';
+                    updateTagDisplay();
+                }
+            }
+        }
+
+        // 更新标签显示
+        function updateTagDisplay() {
+            const tagInput = document.getElementById('tagInput');
+            const inputField = document.getElementById('tagInputField');
+            
+            // 清除现有标签
+            const existingTags = tagInput.querySelectorAll('.tag-item');
+            existingTags.forEach(tag => tag.remove());
+            
+            // 添加新标签
+            tags.forEach((tag, index) => {
+                const tagElement = document.createElement('div');
+                tagElement.className = 'tag-item';
+                tagElement.innerHTML = `
+                    ${tag}
+                    <button type="button" onclick="removeTag(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                tagInput.insertBefore(tagElement, inputField);
+            });
+        }
+
+        // 移除标签
+        function removeTag(index) {
+            tags.splice(index, 1);
+            updateTagDisplay();
+        }
+
+        // 聚焦标签输入
+        function focusTagInput() {
+            document.getElementById('tagInputField').focus();
+        }
+
+        // 提交表单
+        document.getElementById('addRecordForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const recordData = {
+                id: CommonUtils.generateId('comm'),
+                studentId: 'student_001',
+                studentName: '张小明',
+                mentorId: formData.get('mentorId'),
+                mentorName: getMentorName(formData.get('mentorId')),
+                date: formData.get('date'),
+                type: formData.get('type'),
+                location: formData.get('location'),
+                duration: parseInt(formData.get('duration')),
+                content: formData.get('content'),
+                reflection: formData.get('reflection'),
+                photos: uploadedPhotos.map(photo => `/assets/communications/${CommonUtils.generateId('photo')}.jpg`),
+                tags: [...tags],
+                status: 'pending',
+                submittedAt: new Date().toISOString().replace('T', ' ').substring(0, 19),
+                reviewedAt: null,
+                mentorFeedback: null
+            };
+            
+            // 模拟提交
+            CommonUtils.showToast('交流记录提交成功，等待导师审核', 'success');
+            
+            // 添加到记录列表
+            communicationRecords.unshift(recordData);
+            
+            // 更新显示
+            renderTimeline();
+            updateStatistics();
+            
+            // 关闭表单
+            hideAddForm();
+        });
+
+        // 获取导师姓名
+        function getMentorName(mentorId) {
+            const mentorMap = {
+                'mentor_001': '王导师',
+                'mentor_002': '赵导师',
+                'mentor_003': '李导师'
+            };
+            return mentorMap[mentorId] || '未知导师';
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'approved': '已通过',
+                'pending': '待审核',
+                'rejected': '已拒绝'
+            };
+            return statusMap[status] || status;
+        }
+
+        // 显示照片查看
+        function showPhotoView(photoUrl) {
+            const modal = document.getElementById('photoViewModal');
+            const image = document.getElementById('photoViewImage');
+            
+            // 模拟照片URL（实际项目中应该是真实的图片URL）
+            image.src = '/assets/placeholder-image.jpg';
+            modal.classList.add('show');
+        }
+
+        // 隐藏照片查看
+        function hidePhotoView() {
+            document.getElementById('photoViewModal').classList.remove('show');
+        }
+
+        // 编辑记录
+        function editRecord(recordId) {
+            // 实际项目中这里会加载记录数据到编辑表单
+            CommonUtils.showToast('编辑功能开发中...', 'info');
+        }
+
+        // 返回上一页
+        function goBack() {
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
+
+        // 点击模态框背景关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('show');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

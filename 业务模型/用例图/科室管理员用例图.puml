@@ -53,18 +53,18 @@ package "核心管理功能" {
     Admin -- UC4
 
     ' --- 1. 档案管理 ---
-    UC1 --> (导出档案)
+    UC1 --> (导出档案（web）)
     UC1 --> (查看档案)
     usecase "审核档案" as UC1_Review
     UC1 --> UC1_Review
-    UC1 --> (初始建档)
+    UC1 --> (初始建档（web）)
     (学员档案) --|> UC1_Review
     (教师档案) --|> UC1_Review
 
     ' --- 2. 轮转安排 ---
-    usecase "生成轮转计划" as UC2_Generate
+    usecase "生成轮转计划（web）" as UC2_Generate
     UC2 --> (查看轮转安排)
-    UC2 --> (更新轮转计划)
+    UC2 --> (更新轮转计划（web）)
     UC2 --> UC2_Generate
     UC_Notify_ExamEnd --> UC2_Generate
     UC2_Generate <|-- (手动排)

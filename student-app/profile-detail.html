@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>基本信息</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="../shared/styles/theme.css">
+    <link rel="stylesheet" href="../shared/styles/main.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #64748b;
+            font-size: 0.875rem;
+        }
+
+        .info-value {
+            color: #1e293b;
+            font-weight: 500;
+            text-align: right;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+    <div class="mobile-screen-container">
+        <!-- iOS状态栏 -->
+        <div class="ios-status-bar">
+            <span>9:41</span>
+            <div class="status-icons">
+                <i class="fas fa-signal"></i>
+                <i class="fas fa-wifi"></i>
+                <i class="fas fa-battery-three-quarters"></i>
+            </div>
+        </div>
+
+        <!-- 顶部导航栏 -->
+        <header class="fixed top-0 left-0 right-0 bg-white border-b border-gray-200 z-10 header-shadow">
+            <div class="safe-area-top"></div>
+            <div class="px-5 py-4 flex items-center justify-between">
+                <button id="backBtn" class="w-8 h-8 flex items-center justify-center text-gray-600"><i class="fas fa-arrow-left"></i></button>
+                <h1 class="text-lg font-semibold text-gray-800">基本信息</h1>
+                <button id="editBtn" class="text-blue-600 font-medium">编辑</button>
+            </div>
+        </header>
+
+        <main class="pt-24 pb-24 px-4 space-y-6">
+            <!-- 个人资料 -->
+            <div class="section-card">
+                <h2 class="section-title">个人资料</h2>
+                <div class="info-grid">
+                    <div class="info-item"><span class="info-label">姓名</span><span id="name" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">工号</span><span id="employeeId" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">性别</span><span id="gender" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">出生日期</span><span id="birthDate" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">籍贯</span><span id="nativePlace" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">学员类别</span><span id="studentType" class="info-value"></span></div>
+                </div>
+            </div>
+
+            <!-- 教育与工作 -->
+            <div class="section-card">
+                <h2 class="section-title">教育与工作</h2>
+                <div class="info-grid">
+                    <div class="info-item"><span class="info-label">工作单位</span><span id="workUnit" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">学历</span><span id="education" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">学位</span><span id="degree" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">毕业院校</span><span id="graduatedSchool" class="info-value"></span></div>
+                </div>
+            </div>
+
+            <!-- 培训信息 -->
+            <div class="section-card">
+                <h2 class="section-title">培训信息</h2>
+                <div class="info-grid">
+                    <div class="info-item"><span class="info-label">当前科室</span><span id="department" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">任职情况</span><span id="jobStatus" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">培训开始日期</span><span id="trainingStartDate" class="info-value"></span></div>
+                    <div class="info-item"><span class="info-label">培训结束日期</span><span id="trainingEndDate" class="info-value"></span></div>
+                </div>
+            </div>
+        </main>
+
+        <div id="bottom-nav-container"></div>
+    </div>
+
+    <script src="../shared/components/bottom-nav.js"></script>
+    <script>
+        const mockProfileData = {
+            name: '张小明',
+            employeeId: '2023001',
+            gender: '男',
+            birthDate: '1998-05-15',
+            nativePlace: '北京市',
+            studentType: '社会人',
+            workUnit: '北京协和医院',
+            education: '本科',
+            degree: '学士',
+            graduatedSchool: '北京医科大学',
+            department: '内科',
+            jobStatus: '住院医师',
+            trainingStartDate: '2023-09-01',
+            trainingEndDate: '2026-08-31',
+        };
+
+        function populateData(data) {
+            for (const key in data) {
+                const element = document.getElementById(key);
+                if (element) {
+                    element.textContent = data[key] || '-';
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            populateData(mockProfileData);
+
+            document.getElementById('backBtn').addEventListener('click', () => window.history.back());
+            document.getElementById('editBtn').addEventListener('click', () => {
+                window.location.href = 'profile-edit.html';
+            });
+
+            // 注入底部导航
+            const bottomNavContainer = document.getElementById('bottom-nav-container');
+            bottomNavContainer.innerHTML = createBottomNav('profile');
+            initBottomNav('profile');
+        });
+    </script>
+</body>
+
+</html>
